@@ -93,6 +93,10 @@ Rules: the sun dot appears at most once per view (pass `sun={false}` when a view
 2. The workflow in `.github/workflows/deploy.yml` builds and deploys on every push to `main`.
 3. `public/CNAME` already holds `getsopiva.com`. At your domain registrar, point the domain at GitHub Pages (four `A` records for the apex, and a `CNAME` for `www` to `<user>.github.io`), then tick **Enforce HTTPS** in the Pages settings.
 
+## Preview before the domain is connected
+
+Until getsopiva.com is set as the custom domain in Settings → Pages, GitHub serves the site at `https://<user>.github.io/<repo>/`. The workflow detects that and runs `scripts/apply-base.mjs`, which moves every link under that folder and marks every page `noindex`, so the preview works and search engines ignore it. Once the custom domain is set, the next deploy publishes the site at the root, unchanged. Pages must use **Source: GitHub Actions**, not "Deploy from a branch".
+
 ## Checks that run on every deploy
 
 The workflow stops, and nothing is published, if any of these fail:

@@ -19,6 +19,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Asks GitHub where the site will be served: the custom domain, or /<repo>/ on github.io.
+      - id: pages
+        uses: actions/configure-pages@v5
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -32,6 +35,12 @@ jobs:
       - run: npm run check:site
       # Performance budgets: 95+ in every Lighthouse category, LCP under 2.0 s, CLS under 0.05.
       - run: npm run lighthouse
+      # Preview only: with no custom domain the site sits in a sub-folder, so its links are moved
+      # under that folder and every page is marked noindex. Skipped once getsopiva.com is connected.
+      - if: steps.pages.outputs.base_path != ''
+        run: node scripts/apply-base.mjs
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
