@@ -1,8 +1,13 @@
 ---
-import Wordmark from '@/components/brand/Wordmark.astro';
+/**
+ * Home hero. The header already carries the logo (and plays the wordmark intro on this page),
+ * so the hero starts with the tagline as a small line, then a heading that says plainly who
+ * the app is for. The audience list is plain text, not buttons.
+ */
 import AppStoreButton from '@/components/brand/AppStoreButton.astro';
 import PhoneFrame from '@/components/app/PhoneFrame.astro';
 import ResultScreen from '@/components/app/ResultScreen.astro';
+import CategoryIcon from '@/components/illustrations/CategoryIcon.astro';
 import { smallLeaf, LIGHT } from '@/components/illustrations/kit';
 import { site } from '@/config/site';
 import { heroFood } from '@/data/sample-food';
@@ -14,19 +19,35 @@ const leaves =
   smallLeaf(LIGHT, 352, 50, 1.9, 30, { animate: true, delay: 1.2, color: LIGHT.line }) +
   smallLeaf(LIGHT, 372, 330, 2.3, 70, { animate: true, delay: 2.1 }) +
   smallLeaf(LIGHT, 36, 372, 1.7, 140, { animate: true, delay: 0.6, color: LIGHT.line });
+
+/** Who the app is for. Type 1 gets a carbs-only view, so it says so. */
+const audience = ['Type 2 diabetes', 'Prediabetes', 'Type 1 (carbs only)', 'Counting carbs'];
 ---
 
 <section class="hero">
   <div class="wrap hero-grid">
     <div class="hero-copy">
-      <Wordmark width="clamp(132px, 16vw, 176px)" animated />
-      <h1>{site.tagline}</h1>
-      <p class="lede">{site.description}</p>
+      <p class="hero-tag">{site.tagline}</p>
+      <h1>The food scanner made for diabetes and prediabetes</h1>
+      <p class="lede">Scan any packaged food and see how much of it fits your carb target, before you eat it.</p>
+      <div class="hero-who">
+        <p class="visually-hidden">Made for:</p>
+        <ul>
+          {
+            audience.map((a) => (
+              <li>
+                <CategoryIcon name="check" size={18} stroke={2.8} />
+                {a}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
       <div class="hero-cta">
         <AppStoreButton />
         <a class="btn btn-quiet" href="#scan">See how it works</a>
       </div>
-      <p class="small muted">Free to download. Made for type 2, prediabetes and anyone counting carbs.</p>
+      <p class="small muted">Free to download and scan.</p>
     </div>
 
     <div class="hero-art">
@@ -45,32 +66,61 @@ const leaves =
 
 <style>
   .hero {
-    padding-block: clamp(32px, 6vw, 72px) clamp(40px, 7vw, 88px);
+    padding-block: clamp(28px, 5vw, 64px) clamp(40px, 7vw, 88px);
     overflow: hidden;
   }
   .hero-grid {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-8);
     align-items: center;
   }
   .hero-copy {
     display: grid;
-    gap: var(--space-5);
+    gap: var(--space-4);
     justify-items: start;
   }
+  .hero-tag {
+    font: 600 clamp(1.125rem, 1rem + 0.5vw, 1.375rem) / 1.3 var(--font-display);
+    color: var(--sun-deep);
+  }
   .hero-copy h1 {
-    font-size: clamp(2.75rem, 1.4rem + 5.6vw, 4.5rem);
-    line-height: 1.02;
-    letter-spacing: -0.02em;
+    font-size: clamp(2.125rem, 1.5rem + 2.6vw, 3.375rem);
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    max-width: 16ch;
+    text-wrap: balance;
   }
   .hero-copy .lede {
-    max-width: 30ch;
+    max-width: 34ch;
+  }
+  .hero-who ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .hero-who li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px 6px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--forest-tint);
+    color: var(--forest);
+    font: 600 var(--text-small) / 1.3 var(--font-text);
+  }
+  .hero-who li :global(svg) {
+    flex-shrink: 0;
   }
   .hero-cta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-3) var(--space-4);
+    margin-top: var(--space-2);
   }
   .hero-art {
     position: relative;

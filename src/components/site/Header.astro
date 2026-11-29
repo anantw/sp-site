@@ -11,7 +11,7 @@ const path = Astro.url.pathname;
 <header class="site-header">
   <div class="wrap site-header-in">
     <a class="site-logo" href="/" aria-label="Sopiva home">
-      <Wordmark width={104} labelled={false} />
+      <Wordmark width={104} labelled={false} animated={path === '/'} />
     </a>
     <nav aria-label="Main">
       <ul class="nav-row">

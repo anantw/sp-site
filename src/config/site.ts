@@ -8,7 +8,9 @@ export const site = {
   domain: 'getsopiva.com',
   url: 'https://getsopiva.com',
   description:
-    'Scan any packaged food and see how a portion fits your carb target, before you eat it.',
+    'Scan any packaged food and see how a portion fits your carb target. Made for type 2 diabetes, prediabetes and anyone counting carbs.',
+  /** The home page's browser tab and search result title. */
+  homeTitle: 'Sopiva: Diabetes carb scanner for type 2 and prediabetes',
   publisher: 'InfiLogic Systems LLP',
   /**
    * The company behind Sopiva, as shown on infilogicsystems.com (read 29 Nov 2026).
