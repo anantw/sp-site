@@ -1,0 +1,82 @@
+---
+/**
+ * The frame for every library and food page: breadcrumbs, the page, and a short
+ * medical disclaimer at the foot. Draft pieces carry a visible banner and are never indexed.
+ */
+import '@/styles/prose.css';
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs from '@/components/library/Breadcrumbs.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  crumbs: { label: string; href?: string }[];
+  noindex?: boolean;
+  draft?: boolean;
+  image?: string;
+  ogType?: 'website' | 'article';
+  jsonLd?: Record<string, unknown>[];
+  /** Mark the page for site search. */
+  searchable?: boolean;
+}
+const { title, description, crumbs, noindex = false, draft = false, image, ogType, jsonLd, searchable = false } = Astro.props;
+---
+
+<BaseLayout title={title} description={description} noindex={noindex || draft} image={image} ogType={ogType} jsonLd={jsonLd}>
+  <slot name="top" />
+  <div class="wrap lib-frame">
+    <Breadcrumbs items={crumbs} />
+    {
+      draft && (
+        <p class="draft-banner" role="note">
+          <strong>Draft.</strong> This page has not been reviewed yet. It is shown for preview only and is not part of the public site.
+        </p>
+      )
+    }
+    <div data-pagefind-body={searchable ? '' : undefined}>
+      <slot />
+    </div>
+    <p class="lib-disclaimer">
+      Sopiva gives nutrition information, not medical advice. Talk to your care team about your targets and your medicines.{' '}
+      <span class="lib-more"><a href="/medical-disclaimer/">Read the full disclaimer</a>.</span>
+    </p>
+  </div>
+</BaseLayout>
+
+<style>
+  .lib-frame {
+    padding-top: var(--space-4);
+  }
+  .draft-banner {
+    max-width: none;
+    margin-block: var(--space-3) var(--space-5);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--sun-tint);
+    font-size: 1rem;
+  }
+  .lib-disclaimer {
+    margin-top: var(--space-12);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--line);
+    font-size: var(--text-small);
+    color: var(--ink-2);
+    max-width: 72ch;
+  }
+  @media print {
+    .draft-banner {
+      display: none;
+    }
+    .lib-more {
+      display: none;
+    }
+    .lib-frame {
+      padding-top: 0;
+    }
+    .lib-disclaimer {
+      margin-top: 14pt;
+      padding-top: 8pt;
+      font-size: 9pt;
+    }
+  }
+</style>

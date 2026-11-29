@@ -1,0 +1,89 @@
+---
+/** Glycemic load calculator: glycemic index x carbs in the portion / 100, shown as a tier. */
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import Field from '@/components/tools/Field.astro';
+import ToolActions from '@/components/tools/ToolActions.astro';
+import { getLibrary, urlFor } from '@/lib/library';
+
+const guide = (await getLibrary()).find((p) => p.id === 'glycemic-index-and-glycemic-load');
+---
+
+<ToolLayout
+  tool="glycemic-load"
+  description="Free glycemic load calculator. Enter a food’s glycemic index and the carbs in your portion to see the glycemic load as Low, Medium or High."
+  lede="Glycemic load looks at two things together: a food’s glycemic index, and how many carbs are in your portion."
+>
+  <Fragment slot="tool">
+    <form class="tool-form" data-tool="gl" novalidate>
+      <div class="tool-fields">
+        <Field id="gl-gi" name="gi" label="Glycemic index of the food" example="55" hint="A number from a published table, up to about 100" />
+        <Field id="gl-carbs" name="carbs" label="Carbs in your portion" unit="g" example="27" hint="Total carbohydrate minus fiber" />
+      </div>
+      <ToolActions />
+    </form>
+    <div class="tool-out" data-out="gl" data-state="empty" role="status">
+      <p class="tool-sub">Type both numbers to see the glycemic load.</p>
+    </div>
+  </Fragment>
+
+  <h2>How it works</h2>
+  <p><strong>Glycemic load = glycemic index × carbs in the portion ÷ 100.</strong></p>
+  <p>
+    The glycemic index (GI) ranks a food by how much its carbs raise blood sugar, on a scale where pure glucose is
+    100. It says nothing about the amount you eat. Glycemic load adds the amount.
+  </p>
+  <ul>
+    <li><strong>Low:</strong> 10 or less</li>
+    <li><strong>Medium:</strong> 11 to 19</li>
+    <li><strong>High:</strong> 20 or more</li>
+  </ul>
+  <h2>Good to know</h2>
+  <ul>
+    <li>
+      GI values come from lab tests on people. You can look them up in the{' '}
+      <a href="https://doi.org/10.1093/ajcn/nqab233" rel="noopener">international tables of glycemic index and glycemic load values</a>.
+    </li>
+    <li>Most branded, packaged foods have never had their GI tested. A load worked out for them is an estimate.</li>
+    <li>A GI is measured on one food eaten by itself. What you eat with it changes how it acts, so treat the load as a guide.</li>
+  </ul>
+  {guide && <p><a href={urlFor(guide)}>Read the guide: {guide.data.title}</a></p>}
+</ToolLayout>
+
+<script>
+  import { show, glycemicLoad, glTier } from '@/lib/tools';
+  import { setUpTool, el } from '@/lib/tool-dom';
+
+  const TIERS: ['Low' | 'Medium' | 'High', string][] = [
+    ['Low', '10 or less'],
+    ['Medium', '11 to 19'],
+    ['High', '20 or more'],
+  ];
+
+  setUpTool('gl', (v) => {
+    if (v.gi === null || v.carbs === null) return { state: 'empty', nodes: [el('p', 'tool-sub', 'Type both numbers to see the glycemic load.')] };
+    if (v.gi < 1 || v.gi > 120) return { state: 'msg', nodes: [el('p', 'tool-msg', 'A glycemic index is a number between 1 and about 100. Please check the value.')] };
+
+    const exact = (v.gi * v.carbs) / 100;
+    const gl = glycemicLoad(v.gi, v.carbs);
+    const tier = glTier(gl);
+    const scale = el(
+      'ol',
+      'tier-scale',
+      TIERS.map(([name, range]) => {
+        const li = el('li', name === tier ? 'is-on' : '', [name, el('span', '', range)]);
+        if (name === tier) li.setAttribute('aria-current', 'true');
+        return li;
+      }),
+    );
+    scale.setAttribute('aria-label', 'Glycemic load tiers');
+    return {
+      state: 'ok',
+      nodes: [
+        el('p', 'tool-out-label', 'Glycemic load'),
+        el('p', 'tool-big', [`${gl}`, el('small', '', tier)]),
+        scale,
+        el('p', 'tool-line', `${show(v.gi)} × ${show(v.carbs)} g ÷ 100 = ${show(exact)}${show(exact) === String(gl) ? '' : `, which rounds to ${gl}`}. That is a ${tier} glycemic load.`),
+      ],
+    };
+  });
+</script>

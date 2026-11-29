@@ -1,0 +1,38 @@
+---
+/**
+ * One labelled box in a tool form.
+ *   <Field id="net-total" name="total" label="Total carbohydrate" unit="g" example="37" />
+ * Number boxes accept "12", "12.5" and fractions such as "2/3". Pass `text` for a free-text box.
+ */
+interface Props {
+  id: string;
+  name: string;
+  label: string;
+  unit?: string;
+  hint?: string;
+  placeholder?: string;
+  /** Value filled in by the "Try an example" button. */
+  example?: string;
+  text?: boolean;
+}
+const { id, name, label, unit, hint, placeholder, example, text = false } = Astro.props;
+---
+
+<div class="field">
+  <label for={id}>{label}</label>
+  <div class="field-box">
+    <input
+      id={id}
+      name={name}
+      type="text"
+      inputmode={text ? undefined : 'decimal'}
+      autocomplete="off"
+      placeholder={placeholder}
+      data-num={text ? undefined : ''}
+      data-example={example}
+      aria-describedby={hint ? `${id}-hint` : undefined}
+    />
+    {unit && <span class="field-unit" aria-hidden="true">{unit}</span>}
+  </div>
+  {hint && <span class="field-hint" id={`${id}-hint`}>{hint}</span>}
+</div>

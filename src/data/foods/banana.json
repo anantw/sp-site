@@ -1,0 +1,29 @@
+{
+  "name": "Banana",
+  "description": "Carbs, fiber and net carbs in a banana by size, from half a banana to a large one, with glycemic load and the portion that fits common targets.",
+  "icon": "fruit",
+  "coverCategory": "snacks",
+  "updatedAt": "2026-11-29",
+  "draft": true,
+  "portions": [
+    { "label": "½ medium banana", "grams": 59, "carbs": 13.5, "fiber": 1.5 },
+    { "label": "1 small banana (about 6 inches)", "grams": 101, "carbs": 23, "fiber": 2.6 },
+    { "label": "1 medium banana (about 7 inches)", "grams": 118, "carbs": 27, "fiber": 3.1 },
+    { "label": "1 large banana (about 8 inches)", "grams": 136, "carbs": 31, "fiber": 3.5 }
+  ],
+  "gi": { "value": 51, "note": "The GI is the average for raw banana in the 2008 international tables. Riper bananas can test higher." },
+  "notes": [
+    "Size changes the count a lot. A large banana has more than twice the carbs of half a medium one.",
+    "On carb choice lists, one 15 g portion is an extra-small banana, about 4 inches long.",
+    "A greener banana has more starch that resists digestion. As it ripens, that starch turns to sugar."
+  ],
+  "swaps": [
+    { "to": "½ banana with a spoonful of peanut butter", "why": "Half the carbs of a whole banana. The peanut butter adds protein and fat." },
+    { "to": "1¼ cups of whole strawberries", "why": "About 15 g of carbs for a larger bowl of fruit." }
+  ],
+  "sources": [
+    { "title": "FoodData Central", "url": "https://fdc.nal.usda.gov/", "publisher": "U.S. Department of Agriculture" },
+    { "title": "International Tables of Glycemic Index and Glycemic Load Values: 2008", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2584181/", "publisher": "Diabetes Care", "year": 2008 },
+    { "title": "Carb Choices", "url": "https://www.cdc.gov/diabetes/healthy-eating/carbohydrate-lists-starchy-foods.html", "publisher": "Centers for Disease Control and Prevention", "year": 2024 }
+  ]
+}

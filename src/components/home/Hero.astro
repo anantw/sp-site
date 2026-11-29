@@ -1,0 +1,107 @@
+---
+import Wordmark from '@/components/brand/Wordmark.astro';
+import AppStoreButton from '@/components/brand/AppStoreButton.astro';
+import PhoneFrame from '@/components/app/PhoneFrame.astro';
+import ResultScreen from '@/components/app/ResultScreen.astro';
+import { smallLeaf, LIGHT } from '@/components/illustrations/kit';
+import { site } from '@/config/site';
+import { heroFood } from '@/data/sample-food';
+
+const half = heroFood.portions[1];
+const label = `The Sopiva result screen for a sample food. Good for you. ${half.label} has ${half.net} grams of net carbs, ${Math.round((half.net / heroFood.target) * 100)} percent of a ${heroFood.target} gram ${heroFood.occasion} target. It leaves ${heroFood.target - half.net} grams for the rest of ${heroFood.occasion}.`;
+const leaves =
+  smallLeaf(LIGHT, 20, 96, 2.6, -20, { animate: true, delay: 0 }) +
+  smallLeaf(LIGHT, 352, 50, 1.9, 30, { animate: true, delay: 1.2, color: LIGHT.line }) +
+  smallLeaf(LIGHT, 372, 330, 2.3, 70, { animate: true, delay: 2.1 }) +
+  smallLeaf(LIGHT, 36, 372, 1.7, 140, { animate: true, delay: 0.6, color: LIGHT.line });
+---
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <Wordmark width="clamp(132px, 16vw, 176px)" animated />
+      <h1>{site.tagline}</h1>
+      <p class="lede">{site.description}</p>
+      <div class="hero-cta">
+        <AppStoreButton />
+        <a class="btn btn-quiet" href="#scan">See how it works</a>
+      </div>
+      <p class="small muted">Free to download. Made for type 2, prediabetes and anyone counting carbs.</p>
+    </div>
+
+    <div class="hero-art">
+      <svg class="hero-back" viewBox="0 0 400 400" aria-hidden="true" focusable="false">
+        <circle cx="200" cy="200" r="172" fill="#FFFFFF"></circle>
+        <circle cx="200" cy="200" r="194" fill="none" stroke="#14482E" stroke-opacity="0.38" stroke-width="1.500" stroke-dasharray="2 9" stroke-linecap="round"></circle>
+        <g set:html={leaves} />
+        <circle cx="346" cy="118" r="4" fill="#14482E"></circle>
+      </svg>
+      <PhoneFrame label={label}>
+        <ResultScreen grade="good" product={heroFood.name} meta={heroFood.meta} portions={heroFood.portions} target={heroFood.target} selected={1} />
+      </PhoneFrame>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-block: clamp(32px, 6vw, 72px) clamp(40px, 7vw, 88px);
+    overflow: hidden;
+  }
+  .hero-grid {
+    display: grid;
+    gap: var(--space-8);
+    align-items: center;
+  }
+  .hero-copy {
+    display: grid;
+    gap: var(--space-5);
+    justify-items: start;
+  }
+  .hero-copy h1 {
+    font-size: clamp(2.75rem, 1.4rem + 5.6vw, 4.5rem);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+  }
+  .hero-copy .lede {
+    max-width: 30ch;
+  }
+  .hero-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-4);
+  }
+  .hero-art {
+    position: relative;
+    display: grid;
+    place-items: center;
+    padding-block: var(--space-5);
+  }
+  .hero-art :global(.phone) {
+    --pwn: 264;
+    position: relative;
+    animation: rise var(--dur-3) var(--ease-out) both;
+  }
+  .hero-back {
+    position: absolute;
+    width: min(118%, 560px);
+    max-width: none;
+    height: auto;
+    overflow: visible;
+  }
+  @media (min-width: 860px) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: var(--space-10);
+    }
+    .hero-art :global(.phone) {
+      --pwn: 300;
+    }
+  }
+  @media (min-width: 860px) and (max-height: 760px) {
+    .hero-art :global(.phone) {
+      --pwn: 250;
+    }
+  }
+</style>

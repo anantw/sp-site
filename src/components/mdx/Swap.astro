@@ -1,0 +1,64 @@
+---
+/** <Swap from="1 cup of orange juice" to="1 medium orange" why="About half the carbs, plus 3 g of fiber." /> */
+import CategoryIcon from '@/components/illustrations/CategoryIcon.astro';
+interface Props {
+  from: string;
+  to: string;
+  why: string;
+}
+const { from, to, why } = Astro.props;
+---
+
+<div class="swap">
+  <p class="swap-row">
+    <span class="swap-from"><span class="swap-k">Instead of</span> {from}</span>
+    <span class="swap-arrow" aria-hidden="true"><CategoryIcon name="over" size={20} /></span>
+    <span class="swap-to"><span class="swap-k">An alternative</span> {to}</span>
+  </p>
+  <p class="swap-why">{why}</p>
+</div>
+
+<style>
+  .swap {
+    margin-block: var(--space-4);
+    padding: var(--space-4) var(--space-5);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    break-inside: avoid;
+  }
+  .swap-row {
+    display: grid;
+    gap: var(--space-2) var(--space-4);
+    align-items: center;
+    max-width: none;
+    font-weight: 600;
+  }
+  .swap-k {
+    display: block;
+    font-size: var(--text-label);
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+  .swap-to {
+    color: var(--forest);
+  }
+  .swap-arrow {
+    color: var(--ink-3);
+    transform: rotate(45deg);
+    width: 20px;
+  }
+  .swap-why {
+    margin-top: var(--space-2) !important;
+    color: var(--ink-2);
+    font-size: 1.0625rem;
+  }
+  @media (min-width: 640px) {
+    .swap-row {
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    }
+    .swap-arrow {
+      transform: rotate(45deg);
+    }
+  }
+</style>

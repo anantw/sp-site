@@ -1,0 +1,62 @@
+---
+/** Questions and answers. The page renders the frontmatter `faq` with this, and adds FAQ data for search engines. */
+import { uid } from '@/components/uid';
+interface Props {
+  items: { q: string; a: string }[];
+  title?: string;
+}
+const { items, title = 'Common questions' } = Astro.props;
+const id = uid('faq');
+---
+
+{
+  items.length > 0 && (
+    <section class="faq" aria-labelledby={id}>
+      <h2 id={id}>{title}</h2>
+      <dl>
+        {items.map((f) => (
+          <div>
+            <dt>{f.q}</dt>
+            <dd>{f.a}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )
+}
+
+<style>
+  .faq {
+    margin-top: var(--space-10);
+  }
+  h2 {
+    font-size: var(--text-h3);
+    line-height: 1.25;
+    margin-bottom: var(--space-4);
+  }
+  dl {
+    margin: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+  dt,
+  dd {
+    overflow-wrap: anywhere;
+  }
+  dl > div {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: var(--space-5);
+    break-inside: avoid;
+  }
+  dt {
+    font: 600 var(--text-h4) / 1.3 var(--font-display);
+    color: var(--forest);
+  }
+  dd {
+    margin: var(--space-2) 0 0;
+    max-width: var(--measure);
+  }
+</style>

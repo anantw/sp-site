@@ -1,0 +1,81 @@
+---
+/** A card for one library piece: generated cover, type, title and summary. The whole title is the link. */
+import CoverArt from '@/components/illustrations/CoverArt.astro';
+import { urlFor, TYPE_LABEL, categoryOf, type Piece } from '@/lib/library';
+interface Props {
+  piece: Piece;
+  /** Heading level for the title, so cards fit the page outline. */
+  level?: 2 | 3;
+  compact?: boolean;
+}
+const { piece, level = 3, compact = false } = Astro.props;
+const H = `h${level}` as 'h2' | 'h3';
+const d = piece.data;
+---
+
+<article class:list={['pcard', compact && 'is-compact']}>
+  {!compact && <CoverArt category={d.coverCategory ?? d.category} seed={piece.id} />}
+  <p class="pcard-meta">
+    <span>{TYPE_LABEL[d.type]}</span>
+    <span aria-hidden="true">·</span>
+    <span>{categoryOf(d.category).title}</span>
+    {d.draft && <span class="pcard-draft">Draft</span>}
+  </p>
+  <H class="pcard-title"><a href={urlFor(piece)}>{d.type === 'glossary' ? d.term : d.title}</a></H>
+  <p class="pcard-sum">{d.type === 'glossary' ? d.definition : d.summary}</p>
+</article>
+
+<style>
+  .pcard {
+    position: relative;
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+  }
+  .pcard :global(.cover-art) {
+    border: 1px solid var(--line);
+    margin-bottom: var(--space-2);
+  }
+  .pcard-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: var(--text-label);
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+  .pcard-draft {
+    padding: 0 8px;
+    border-radius: var(--radius-pill);
+    background: var(--sun-tint);
+    color: var(--ink);
+  }
+  .pcard-title {
+    font-size: var(--text-h4);
+    line-height: 1.25;
+  }
+  .pcard-title a {
+    text-decoration: none;
+  }
+  .pcard-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .pcard:hover .pcard-title a {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.18em;
+  }
+  .pcard-sum {
+    color: var(--ink-2);
+    font-size: 1.0625rem;
+    line-height: 1.5;
+  }
+  .is-compact {
+    padding: var(--space-5);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+  }
+</style>

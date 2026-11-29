@@ -1,0 +1,93 @@
+---
+import CategoryIcon from '@/components/illustrations/CategoryIcon.astro';
+import data from '@/data/features.json';
+const { plus } = data;
+---
+
+<section class="price section" id="pricing" aria-labelledby="price-h">
+  <div class="wrap price-in">
+    <div class="price-head">
+      <p class="eyebrow">Pricing</p>
+      <h2 id="price-h">Free to scan. Plus when you want more.</h2>
+    </div>
+    <div class="price-grid">
+      <div class="price-card">
+        <h3>Free</h3>
+        <p class="price-big">$0</p>
+        <p class="muted">Download and scan as much as you like.</p>
+        <ul>
+          {plus.freeRules.map((r) => <li><CategoryIcon name="check" size={20} stroke={2.6} /> <span>{r}</span></li>)}
+        </ul>
+      </div>
+      <div class="price-card is-plus">
+        <h3>Sopiva Plus</h3>
+        <p class="price-big tnum">{plus.yearly}</p>
+        <p class="muted">{plus.yearlyNote}. Or {plus.monthly}.</p>
+        <ul>
+          {plus.adds.map((r) => <li><CategoryIcon name="check" size={20} stroke={2.6} /> <span>{r}</span></li>)}
+        </ul>
+      </div>
+    </div>
+    <p class="price-more"><a href="/pricing/">See everything in each plan</a></p>
+  </div>
+</section>
+
+<style>
+  .price {
+    background: var(--card);
+    border-block: 1px solid var(--line);
+  }
+  .price-in {
+    display: grid;
+    gap: var(--space-8);
+  }
+  .price-head {
+    display: grid;
+    gap: var(--space-3);
+  }
+  .price-grid {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  }
+  .price-card {
+    background: var(--cream);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-xl);
+    padding: clamp(20px, 4vw, 36px);
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+  }
+  .price-card.is-plus {
+    background: var(--forest-tint);
+    border: 2px solid var(--forest-mid);
+  }
+  .price-more {
+    font-weight: 600;
+  }
+  .price-big {
+    font: 600 clamp(2rem, 1.6rem + 1.6vw, 2.75rem) / 1.1 var(--font-display);
+    color: var(--forest);
+  }
+  .price-card.is-plus .muted {
+    color: var(--ink);
+  }
+  .price-card ul {
+    list-style: none;
+    margin: var(--space-3) 0 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-3);
+  }
+  .price-card li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-3);
+    line-height: 1.45;
+  }
+  .price-card li :global(svg) {
+    color: var(--forest-mid);
+    margin-top: 4px;
+  }
+</style>

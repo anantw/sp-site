@@ -1,0 +1,63 @@
+---
+/**
+ * The top of a marketing page: a short label, the page title and one sentence.
+ * Put a drawing in the "art" slot; buttons or links go in the default slot.
+ */
+interface Props {
+  eyebrow?: string;
+  heading: string;
+  lede?: string;
+}
+const { eyebrow, heading, lede } = Astro.props;
+const hasArt = Astro.slots.has('art');
+---
+
+<header class:list={['page-head', hasArt && 'has-art']}>
+  <div class="wrap page-head-in">
+    <div class="page-head-copy">
+      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+      <h1>{heading}</h1>
+      {lede && <p class="lede">{lede}</p>}
+      <slot />
+    </div>
+    {
+      hasArt && (
+        <div class="page-head-art">
+          <slot name="art" />
+        </div>
+      )
+    }
+  </div>
+</header>
+
+<style>
+  .page-head {
+    padding-block: clamp(32px, 6vw, 72px) clamp(24px, 4vw, 48px);
+  }
+  .page-head-in {
+    display: grid;
+    gap: var(--space-8);
+    align-items: center;
+  }
+  .page-head-copy {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+    max-width: 44rem;
+  }
+  h1 {
+    text-wrap: balance;
+  }
+  .lede {
+    max-width: 38rem;
+  }
+  .page-head-art {
+    display: grid;
+    place-items: center;
+  }
+  @media (min-width: 900px) {
+    .has-art .page-head-in {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    }
+  }
+</style>

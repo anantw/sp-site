@@ -1,0 +1,85 @@
+---
+/**
+ * Shows how one portion sits against a carb target, with a bar and one sentence.
+ * <PortionFit food="cooked oatmeal" carbs={28} per="1 cup" target={45} />
+ * "Over" is shown with a hatched bar and the words, never with a verdict colour.
+ */
+interface Props {
+  food: string;
+  carbs: number;
+  per: string;
+  target: number;
+  /** What the target is for: breakfast, snack, meal… */
+  occasion?: string;
+}
+const { food, carbs, per, target, occasion = 'meal' } = Astro.props;
+const over = carbs > target;
+const max = Math.max(carbs, target) * 1.15;
+const pct = Math.round((carbs / target) * 100);
+const sentence = over
+  ? `${per} of ${food} has ${carbs} g of carbs. That is ${carbs - target} g over a ${target} g ${occasion} target.`
+  : `${per} of ${food} has ${carbs} g of carbs. That is ${pct}% of a ${target} g ${occasion} target, with ${target - carbs} g to spare.`;
+---
+
+<figure class="pfit">
+  <div class="pfit-bar" aria-hidden="true">
+    <span class="pfit-fill" style={`width:${(Math.min(carbs, target) / max) * 100}%`}></span>
+    {over && <span class="pfit-over" style={`left:${(target / max) * 100}%;width:${((carbs - target) / max) * 100}%`} />}
+    <span class="pfit-mark" style={`left:${(target / max) * 100}%`}><span class="pfit-label tnum">Target {target} g</span></span>
+  </div>
+  <figcaption>{sentence}</figcaption>
+</figure>
+
+<style>
+  .pfit {
+    margin: var(--space-6) 0;
+    padding: var(--space-5);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    break-inside: avoid;
+  }
+  .pfit-bar {
+    position: relative;
+    height: 20px;
+    margin-top: 28px;
+    border-radius: var(--radius-pill);
+    background: var(--line);
+  }
+  .pfit-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: var(--radius-pill) 0 0 var(--radius-pill);
+    background: var(--forest-mid);
+  }
+  .pfit-over {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+    background: repeating-linear-gradient(-45deg, var(--forest) 0 5px, var(--forest-tint) 5px 10px);
+  }
+  .pfit-mark {
+    position: absolute;
+    top: -7px;
+    bottom: -7px;
+    width: 3px;
+    margin-left: -1.5px;
+    border-radius: 2px;
+    background: var(--ink);
+  }
+  .pfit-label {
+    position: absolute;
+    bottom: calc(100% + 2px);
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: var(--text-label);
+    font-weight: 600;
+  }
+  figcaption {
+    margin-top: var(--space-4);
+    font-weight: 600;
+    color: var(--forest);
+  }
+</style>

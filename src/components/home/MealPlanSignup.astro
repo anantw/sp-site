@@ -1,0 +1,113 @@
+---
+/**
+ * Free resource capture: the 7-day meal plan by email.
+ * The form stays switched off until `email.action` is set in src/config/site.ts.
+ * It is a plain HTML form that posts straight to the email provider: no provider script, no cookie.
+ * TODO(owner): the meal plan itself must exist before this form goes live.
+ * TODO(owner): in the provider's settings, set the page shown after sign-up to https://getsopiva.com/thanks/
+ */
+import Illustration from '@/components/illustrations/Illustration.astro';
+import { site, EMAIL_FIELD } from '@/config/site';
+const ready = Boolean(site.email.action);
+const field = EMAIL_FIELD[site.email.provider];
+---
+
+<section class="plan section" aria-labelledby="plan-h">
+  <div class="wrap">
+    <div class="plan-panel">
+      <div class="plan-art"><Illustration name="plate" backdrop={false} size="100%" /></div>
+      <div class="plan-copy">
+        <h2 id="plan-h">Free 7-day carb-smart meal plan</h2>
+        <p>A week of meals with the carbs already counted, sent to your inbox. No charge.</p>
+        <form class="plan-form" action={ready ? site.email.action : undefined} method="post" data-astro-reload>
+          <label for="plan-email">Email address</label>
+          <div class="plan-row">
+            <input id="plan-email" name={field} type="email" autocomplete="email" placeholder="you@example.com" required disabled={!ready} />
+            <button class="btn btn-primary" type="submit" disabled={!ready}>Send me the plan</button>
+          </div>
+          <p class="small plan-status">
+            {ready ? 'One email with the plan. Unsubscribe at any time.' : 'Sign-up opens soon.'}
+          </p>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .plan-panel {
+    background: var(--sun-tint);
+    border-radius: var(--radius-xl);
+    padding: clamp(24px, 5vw, 56px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    align-items: center;
+  }
+  .plan-art {
+    width: min(46%, 200px);
+  }
+  .plan-copy {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    min-width: 0;
+  }
+  .plan-panel > * {
+    min-width: 0;
+  }
+  .plan-copy p {
+    color: var(--ink);
+  }
+  .plan-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+    max-width: 560px;
+  }
+  .plan-row .btn {
+    flex: 1 1 auto;
+    white-space: normal;
+  }
+  .plan-form label {
+    font-weight: 600;
+    font-size: 1rem;
+  }
+  .plan-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+  .plan-row input {
+    flex: 1 1 200px;
+    min-width: 0;
+    min-height: 52px;
+    padding: 0 16px;
+    border-radius: var(--radius-md);
+    border: 2px solid var(--ink-3);
+    background: var(--card);
+    color: var(--ink);
+    font: inherit;
+  }
+  .plan-row input::placeholder {
+    color: var(--ink-3);
+  }
+  .plan-row input:disabled {
+    border-color: var(--line);
+  }
+  .plan-row button:disabled {
+    background: var(--card);
+    color: var(--ink-2);
+    border-color: var(--line);
+    cursor: default;
+  }
+  @media (min-width: 820px) {
+    .plan-panel {
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: var(--space-10);
+    }
+    .plan-art {
+      width: 100%;
+    }
+  }
+</style>

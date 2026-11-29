@@ -1,0 +1,96 @@
+---
+/** Carbs per portion: scale the serving on the label to common kitchen measures. */
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import Field from '@/components/tools/Field.astro';
+import ToolActions from '@/components/tools/ToolActions.astro';
+import { getLibrary, urlFor } from '@/lib/library';
+
+const guide = (await getLibrary()).find((p) => p.id === 'how-to-count-carbs');
+---
+
+<ToolLayout
+  tool="portion"
+  description="Free carbs per portion converter. Enter the serving size and carbs from a food label and see the carbs in a quarter cup, half cup, cup or spoonful."
+  lede="The label gives carbs for one serving. This shows the carbs in the amount you actually scoop."
+>
+  <Fragment slot="tool">
+    <form class="tool-form" data-tool="portion" novalidate>
+      <div class="tool-fields">
+        <Field id="p-amount" name="amount" label="Serving size on the label" example="2/3" placeholder="2/3" hint="Fractions work: 2/3 or 1 1/2" />
+        <div class="field">
+          <label for="p-unit">Measured in</label>
+          <div class="field-box">
+            <select id="p-unit" name="unit" data-example="cup">
+              <option value="cup">cups</option>
+              <option value="tbsp">tablespoons</option>
+              <option value="tsp">teaspoons</option>
+              <option value="piece">pieces, slices or items</option>
+            </select>
+          </div>
+        </div>
+        <Field id="p-carbs" name="carbs" label="Total carbohydrate" unit="g" example="37" hint="Per serving" />
+        <Field id="p-fiber" name="fiber" label="Dietary fiber" unit="g" example="4" hint="Optional. Adds a net carbs column" />
+      </div>
+      <ToolActions />
+    </form>
+    <div class="tool-out" data-out="portion" data-state="empty" role="status">
+      <p class="tool-sub">Type the serving size and the total carbohydrate to see each portion.</p>
+    </div>
+  </Fragment>
+
+  <h2>How it works</h2>
+  <p>
+    The tool works out the carbs in one teaspoon of the food from the label’s own serving, then multiplies up to each
+    kitchen measure. It uses US measures: 1 cup is 16 tablespoons, and 1 tablespoon is 3 teaspoons.
+  </p>
+  <p>The row closest to 15 g is marked, because one carb choice is about 15 g of carbohydrate.</p>
+  <h2>Good to know</h2>
+  <ul>
+    <li>Use level measures. A heaped cup can hold a good deal more than a level one.</li>
+    <li>
+      The answer is right for the food as the label measures it. Dry rice, pasta and oats take up more room once they
+      are cooked, so a cup of cooked food is not the same as a cup of dry.
+    </li>
+    <li>If the label gives the serving in pieces, such as “3 cookies”, choose pieces.</li>
+  </ul>
+  {guide && <p><a href={urlFor(guide)}>Read the guide: {guide.data.title}</a></p>}
+</ToolLayout>
+
+<script>
+  import { show, portionRows, type Unit } from '@/lib/tools';
+  import { setUpTool, el } from '@/lib/tool-dom';
+
+  setUpTool('portion', (v, form) => {
+    if (v.amount === null || v.carbs === null) return { state: 'empty', nodes: [el('p', 'tool-sub', 'Type the serving size and the total carbohydrate to see each portion.')] };
+    if (v.amount === 0) return { state: 'msg', nodes: [el('p', 'tool-msg', 'The serving size must be more than 0.')] };
+    if (v.fiber !== null && v.fiber > v.carbs) return { state: 'msg', nodes: [el('p', 'tool-msg', 'Fiber can’t be more than total carbohydrate. Please check the label.')] };
+
+    const unit = (form.elements.namedItem('unit') as HTMLSelectElement).value as Unit;
+    const rows = portionRows(v.amount, unit, v.carbs, v.fiber);
+    const hasNet = v.fiber !== null;
+    if (!rows.some((r) => r.isLabel)) {
+      rows.unshift({ label: 'The label’s serving', total: v.carbs, net: hasNet ? v.carbs - (v.fiber ?? 0) : null, isLabel: true, nearChoice: false });
+    }
+
+    const head = el('tr', '', [el('th', '', 'Portion'), el('th', '', 'Total carbs'), ...(hasNet ? [el('th', '', 'Net carbs')] : [])]);
+    head.querySelectorAll('th').forEach((th) => th.setAttribute('scope', 'col'));
+    const body = rows.map((r) => {
+      const tags = [r.isLabel && r.label !== 'The label’s serving' ? 'Label serving' : '', r.nearChoice ? 'Closest to 15 g' : ''].filter(Boolean).join(' · ');
+      const th = el('th', '', [r.label, ...(tags ? [el('span', 'tag', tags)] : [])]);
+      th.setAttribute('scope', 'row');
+      return el('tr', r.nearChoice ? 'is-mark' : '', [th, el('td', '', `${show(r.total, 0)} g`), ...(hasNet ? [el('td', '', `${show(r.net ?? 0, 0)} g`)] : [])]);
+    });
+    const table = el('table', 'tool-table', [el('thead', '', [head]), el('tbody', '', body)]);
+    const near = rows.find((r) => r.nearChoice);
+
+    return {
+      state: 'ok',
+      nodes: [
+        el('p', 'tool-out-label', 'Carbs by portion'),
+        ...(near ? [el('p', 'tool-line', `${near.label} has about ${show(near.total, 0)} g of carbs. That is the measure closest to one carb choice (15 g).`)] : []),
+        table,
+        el('p', 'tool-sub', 'Numbers are rounded to the nearest gram.'),
+      ],
+    };
+  });
+</script>

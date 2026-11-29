@@ -1,0 +1,66 @@
+---
+/** A closing call to action for inner pages: one line, the App Store button, and an optional second link. */
+import AppStoreButton from '@/components/brand/AppStoreButton.astro';
+interface Props {
+  heading?: string;
+  text?: string;
+  link?: { href: string; label: string };
+}
+const { heading = 'See the portion that fits you', text = 'Free to download. Made for type 2, prediabetes and anyone counting carbs.', link } = Astro.props;
+---
+
+<section class="cta section" aria-labelledby="cta-h">
+  <div class="wrap">
+    <div class="cta-panel">
+      <h2 id="cta-h">{heading}</h2>
+      <p>{text}</p>
+      <div class="cta-row">
+        <AppStoreButton />
+        {link && <a class="cta-link" href={link.href}>{link.label}</a>}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta {
+    padding-bottom: 0;
+  }
+  .cta-panel {
+    background: radial-gradient(circle at 30% 22%, var(--icon-from), var(--icon-to) 90%);
+    color: var(--cream);
+    border-radius: var(--radius-xl);
+    padding: clamp(32px, 6vw, 64px) clamp(20px, 5vw, 56px);
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+  }
+  h2 {
+    color: var(--cream);
+    text-wrap: balance;
+  }
+  p {
+    font-size: var(--text-lede);
+    line-height: 1.45;
+    max-width: 36rem;
+  }
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+    margin-top: var(--space-2);
+  }
+  .cta-link {
+    color: var(--cream);
+    font-weight: 600;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    text-underline-offset: 0.2em;
+  }
+  .cta-link:hover {
+    color: var(--cream);
+    text-decoration-thickness: 2px;
+  }
+</style>

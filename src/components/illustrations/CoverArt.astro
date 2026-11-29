@@ -1,0 +1,40 @@
+---
+/**
+ * Generated cover art, unique per seed and always on brand.
+ *
+ *   <CoverArt category="breakfast" seed={slug} />
+ *
+ * Decorative by default (the title beside it carries the meaning). Pass `alt` to describe it.
+ */
+import { cover } from './cover';
+interface Props {
+  category: string;
+  seed: string;
+  animate?: boolean;
+  alt?: string;
+  class?: string;
+}
+const { category, seed, animate = false, alt = '', class: cls } = Astro.props;
+const c = cover({ category, seed, animate });
+---
+
+<svg
+  class:list={['cover-art', cls]}
+  viewBox={c.viewBox}
+  preserveAspectRatio="xMidYMid slice"
+  role={alt ? 'img' : undefined}
+  aria-label={alt || undefined}
+  aria-hidden={alt ? undefined : 'true'}
+  focusable="false"
+  set:html={c.markup}
+/>
+
+<style>
+  .cover-art {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1200 / 630;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+</style>

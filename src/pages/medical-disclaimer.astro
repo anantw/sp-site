@@ -1,0 +1,59 @@
+---
+/** Medical disclaimer, in plain language. It is part of the terms of use. */
+import LegalLayout from '@/layouts/LegalLayout.astro';
+import { site } from '@/config/site';
+---
+
+<LegalLayout title="Medical disclaimer" description="Sopiva gives nutrition information, not medical advice. Talk to your care team about your targets and your medicines.">
+  <p class="lede">Sopiva gives nutrition information, not medical advice.</p>
+
+  <h2 id="what">What Sopiva is</h2>
+  <p>
+    The app and this website help you see the carbohydrates in foods and how a portion compares with a target you have
+    set. That is all they do. They do not diagnose, treat or prevent any condition, and they do not replace your
+    doctor, your dietitian or your diabetes educator. Sopiva is not a medical device.
+  </p>
+
+  <h2 id="care-team">Your care team sets your targets</h2>
+  <p>
+    The right amount of carbohydrate is different for each person. Talk to your care team about your carb targets and
+    your medicines, and before you make a big change to how you eat. The starting values in the app are only a place to
+    begin.
+  </p>
+
+  <h2 id="insulin">Never use Sopiva to work out a dose</h2>
+  <p>
+    Do not use any number from Sopiva to work out a dose of insulin or of any other medicine. Use the label on the
+    pack and the method your care team has taught you.
+  </p>
+
+  <h2 id="estimates">Numbers can be wrong</h2>
+  <p>
+    Food data comes from public databases and from labels. Recipes change, and a database can be out of date or simply
+    wrong. The glycemic load tier is an estimate. The Nutrition Facts label on the pack in your hand is always the
+    final word.
+  </p>
+
+  <h2 id="allergies">Allergies</h2>
+  <p>
+    Sopiva reports what a label says. It cannot promise that a product is free of an allergen. If you have an allergy
+    or celiac disease, always read the pack yourself.
+  </p>
+
+  <h2 id="library">The library and the free tools</h2>
+  <p>
+    Articles, food pages, recipes and calculators on this website give general information. They are not written for
+    your own situation.
+  </p>
+
+  <h2 id="emergency">In an emergency</h2>
+  <p>
+    If you think you are having a medical emergency, call 911 or your local emergency number right away. Follow your
+    care team’s plan for low or high blood sugar.
+  </p>
+
+  <h2 id="questions">Questions</h2>
+  <p>
+    Write to <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>. We cannot give medical advice by email.
+  </p>
+</LegalLayout>

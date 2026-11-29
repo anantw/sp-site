@@ -1,0 +1,102 @@
+---
+import '@/styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import CookieNotice from '@/components/site/CookieNotice.astro';
+import Header from '@/components/site/Header.astro';
+import Footer from '@/components/site/Footer.astro';
+import { site } from '@/config/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+  /** Path of the Open Graph image, for example /og/my-article.png */
+  image?: string;
+  ogType?: 'website' | 'article';
+  /** Structured data objects for search engines. */
+  jsonLd?: Record<string, unknown>[];
+  /** Put the whole page into site search. Library pages mark their own body instead. */
+  searchable?: boolean;
+}
+const { title, description = site.description, noindex = false, image = '/og/default.png', ogType = 'website', jsonLd = [], searchable = false } = Astro.props;
+const { analytics } = site;
+const fullTitle = title ? `${title} · ${site.name}` : `${site.name}: ${site.tagline}`;
+const canonical = new URL(Astro.url.pathname, site.url).href;
+---
+
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="theme-color" content="#FBF6EC" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/outfit-latin-600.woff2" as="font" type="font/woff2" crossorigin />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content={ogType} />
+    {image && <meta property="og:image" content={new URL(image, site.url).href} />}
+    {image && <meta property="og:image:width" content="1200" />}
+    {image && <meta property="og:image:height" content="630" />}
+    <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+    <link rel="alternate" type="application/rss+xml" title={`${site.name} library`} href="/rss.xml" />
+    {jsonLd.map((j) => <script type="application/ld+json" is:inline set:html={JSON.stringify(j)} />)}
+    {
+      /* Privacy-friendly analytics, only when set in src/config/site.ts. Neither option sets a cookie. */
+      analytics.provider === 'plausible' && analytics.id && (
+        <>
+          <script is:inline async src={analytics.id} />
+          <script is:inline>
+            window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()
+          </script>
+        </>
+      )
+    }
+    {
+      analytics.provider === 'cloudflare' && analytics.id && (
+        <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: analytics.id })} />
+      )
+    }
+    <ClientRouter />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <CookieNotice />
+    <Header />
+    <main id="main" data-pagefind-body={searchable ? '' : undefined} data-pagefind-meta={searchable ? `title:${title ?? 'Sopiva home'}` : undefined}>
+      <slot />
+    </main>
+    <Footer />
+    <script>
+      // Illustrations rise 18px as they enter. Nothing is ever hidden: without this script,
+      // or with reduced motion, everything simply sits in place.
+      function setUpRise() {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (e.isIntersecting) {
+                e.target.classList.add((e.target as HTMLElement).dataset.rise || 'rise');
+                io.unobserve(e.target);
+              }
+            }
+          },
+          { threshold: 0.15 },
+        );
+        document.querySelectorAll('[data-rise]').forEach((el) => {
+          if (el.getBoundingClientRect().top < innerHeight) return;
+          io.observe(el);
+        });
+      }
+      document.addEventListener('astro:page-load', setUpRise);
+    </script>
+  </body>
+</html>

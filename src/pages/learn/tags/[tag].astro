@@ -1,0 +1,25 @@
+---
+import LibraryLayout from '@/layouts/LibraryLayout.astro';
+import PieceList from '@/components/library/PieceList.astro';
+import { getLibrary, tagLabel, type Piece } from '@/lib/library';
+
+export async function getStaticPaths() {
+  const all = await getLibrary();
+  const tags = [...new Set(all.flatMap((p) => p.data.tags))];
+  return tags.map((tag) => ({ params: { tag }, props: { tag, pieces: all.filter((p) => p.data.tags.includes(tag)) } }));
+}
+const { tag, pieces } = Astro.props as { tag: string; pieces: Piece[] };
+---
+
+<LibraryLayout
+  title={`Tagged: ${tagLabel(tag)}`}
+  description={`Everything in the Sopiva library tagged ${tagLabel(tag)}: guides, recipes, cheat sheets and glossary terms.`}
+  crumbs={[{ label: 'Library', href: '/learn/' }, { label: tagLabel(tag) }]}
+  noindex={pieces.length < 3}
+>
+  <header style="display: grid; gap: var(--space-2); padding-block: var(--space-4) var(--space-8)">
+    <p class="eyebrow">Tag</p>
+    <h1>{tagLabel(tag)}</h1>
+  </header>
+  <PieceList pieces={pieces} level={2} />
+</LibraryLayout>

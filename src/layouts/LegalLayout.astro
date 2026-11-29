@@ -1,0 +1,92 @@
+---
+/**
+ * The frame for the legal pages. If `legalFinal` is set to false in src/config/site.ts,
+ * every legal page carries a "Draft" banner and is hidden from search engines.
+ */
+import '@/styles/prose.css';
+import '@/styles/pages.css';
+import BaseLayout from './BaseLayout.astro';
+import { site } from '@/config/site';
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+const final = site.legalFinal;
+const pages = [
+  { href: '/privacy/', label: 'Privacy' },
+  { href: '/terms/', label: 'Terms' },
+  { href: '/cookies/', label: 'Cookies' },
+  { href: '/medical-disclaimer/', label: 'Medical disclaimer' },
+];
+const c = site.company;
+---
+
+<BaseLayout title={title} description={description} noindex={!final} searchable={final}>
+  <div class="wrap legal">
+    <nav class="legal-nav no-print" aria-label="Legal pages">
+      <ul>
+        {pages.map((p) => <li><a href={p.href} aria-current={Astro.url.pathname === p.href ? 'page' : undefined}>{p.label}</a></li>)}
+      </ul>
+    </nav>
+    {
+      !final && (
+        <p class="draft-note" role="note">
+          <strong>Draft, not final.</strong> This page is still being checked and may change before the app launches.
+        </p>
+      )
+    }
+    <article class="prose">
+      <h1>{title}</h1>
+      {final && site.legalUpdated && <p class="small muted">Last updated {site.legalUpdated}</p>}
+      <slot />
+      <address class="legal-who">
+        <strong>{c.name}</strong><br />
+        {c.address}<br />
+        <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a> · <a href={c.phoneHref}>{c.phone}</a>
+      </address>
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  .legal {
+    padding-block: var(--space-5) var(--space-8);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+  .legal-nav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-5);
+  }
+  .legal-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .legal-nav a[aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+  }
+  .legal-who {
+    margin-top: var(--space-8);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--line);
+    font-style: normal;
+    font-size: var(--text-small);
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+  .prose :global(h1) {
+    margin-bottom: var(--space-4);
+  }
+</style>

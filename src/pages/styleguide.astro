@@ -1,0 +1,848 @@
+---
+/**
+ * /styleguide: the design foundation in one page. Not indexed, not linked from the public nav at launch.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Wordmark from '@/components/brand/Wordmark.astro';
+import AppIcon from '@/components/brand/AppIcon.astro';
+import Loader from '@/components/brand/Loader.astro';
+import AppStoreButton from '@/components/brand/AppStoreButton.astro';
+import Illustration from '@/components/illustrations/Illustration.astro';
+import CategoryIcon from '@/components/illustrations/CategoryIcon.astro';
+import CoverArt from '@/components/illustrations/CoverArt.astro';
+import PhoneFrame from '@/components/app/PhoneFrame.astro';
+import ResultScreen from '@/components/app/ResultScreen.astro';
+import { ICON_NAMES, PIECE_GROUPS, type IconName, type PieceName } from '@/components/illustrations/kit';
+import { categories } from '@/config/categories';
+import { heroFood } from '@/data/sample-food';
+
+/* Contrast, worked out from the tokens so the table can never drift from the CSS. */
+const hex = {
+  forest: '#14482E',
+  'forest-deep': '#0F3A24',
+  'forest-mid': '#1E7A3C',
+  'forest-tint': '#E3EFE6',
+  sun: '#F2A33A',
+  'sun-deep': '#9A5B0B',
+  'sun-tint': '#FCEBD3',
+  cream: '#FBF6EC',
+  card: '#FFFFFF',
+  line: '#EFE7D8',
+  ink: '#1B2420',
+  'ink-2': '#4D5650',
+  'ink-3': '#6B7069',
+} as const;
+type Token = keyof typeof hex;
+const lum = (h: string) => {
+  const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!;
+};
+const ratio = (a: string, b: string) => {
+  const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m);
+  return (x! + 0.05) / (y! + 0.05);
+};
+
+const swatches: { token: Token; use: string; dark?: boolean }[] = [
+  { token: 'forest', use: 'Brand colour, logo, headings, links', dark: true },
+  { token: 'forest-deep', use: 'Footer, dark sections, pressed states', dark: true },
+  { token: 'forest-mid', use: 'Primary buttons, focus ring', dark: true },
+  { token: 'forest-tint', use: 'Soft panels, selected chips. Background only' },
+  { token: 'sun', use: 'The one accent. Never text on cream' },
+  { token: 'sun-deep', use: 'Accent text on cream', dark: true },
+  { token: 'sun-tint', use: 'Tips and callouts. Background only' },
+  { token: 'cream', use: 'Page background everywhere' },
+  { token: 'card', use: 'Cards' },
+  { token: 'line', use: 'Borders and dividers' },
+  { token: 'ink', use: 'Text', dark: true },
+  { token: 'ink-2', use: 'Secondary text', dark: true },
+  { token: 'ink-3', use: 'Hints only', dark: true },
+];
+const pairs: { fg: Token; bg: Token; use: string; large?: boolean }[] = [
+  { fg: 'ink', bg: 'cream', use: 'Body text' },
+  { fg: 'ink-2', bg: 'cream', use: 'Secondary text' },
+  { fg: 'ink-3', bg: 'cream', use: 'Hints' },
+  { fg: 'forest', bg: 'cream', use: 'Headings and links' },
+  { fg: 'forest-mid', bg: 'cream', use: 'Focus ring, selected border' },
+  { fg: 'sun-deep', bg: 'cream', use: 'Accent text' },
+  { fg: 'card', bg: 'forest-mid', use: 'Button text' },
+  { fg: 'cream', bg: 'forest', use: 'Text on forest' },
+  { fg: 'cream', bg: 'forest-deep', use: 'Footer text' },
+  { fg: 'forest', bg: 'forest-tint', use: 'Text on a tint panel' },
+  { fg: 'ink', bg: 'sun-tint', use: 'Text on a tip' },
+  { fg: 'sun', bg: 'forest', use: 'Sun dot on forest (graphic)', large: true },
+];
+
+const pieceOptions: Partial<Record<PieceName, { icon?: IconName; label?: string; fill?: number }>> = {
+  bag: { icon: 'snacks' },
+  bottle: { icon: 'drinks' },
+  box: { icon: 'cereal' },
+  can: { icon: 'soup' },
+  jar: { icon: 'nuts' },
+  carton: { icon: 'dairy' },
+  cup: { label: '½', fill: 0.5 },
+  'label-card': { icon: 'fruit' },
+};
+const pieceTitle = (n: string) => n.replace('tree', 'tree, stage ').replace('-', ' ');
+const sections = [
+  ['logo', 'Logo'],
+  ['colour', 'Colour'],
+  ['type', 'Type'],
+  ['controls', 'Controls'],
+  ['kit', 'Illustration kit'],
+  ['icons', 'Category icons'],
+  ['covers', 'Cover art'],
+  ['app', 'App screens'],
+  ['motion', 'Motion'],
+] as const;
+const coverSeeds = ['what-is-a-carb', 'cereal-aisle-guide', 'oatmeal-portions', 'weekend-brunch', 'overnight-oats', 'granola-vs-muesli'];
+---
+
+<BaseLayout title="Styleguide" description="The Sopiva design foundation: logo, colour, type, illustration kit, cover art and motion." noindex>
+  <div class="wrap sg">
+    <header class="sg-top stack" style="--flow: var(--space-4)">
+      <p class="eyebrow">Phase 1 · Design foundation</p>
+      <h1>The Sopiva styleguide</h1>
+      <p class="lede">
+        Everything the site is built from: the logo, the colours, the type, a hand-drawn illustration kit and the cover
+        art made from it. Warm cream paper, deep forest green, one spot of sun.
+      </p>
+      <nav aria-label="On this page" class="sg-toc">
+        {sections.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}
+      </nav>
+    </header>
+
+    <!-- LOGO -->
+    <section id="logo" class="sg-sec" aria-labelledby="h-logo">
+      <div class="sg-head"><span class="sg-num">01</span><h2 id="h-logo">Logo</h2></div>
+      <div class="logo-grid">
+        <div class="tile tile-cream logo-main">
+          <div id="intro-demo"><Wordmark width="min(60vw, 340px)" animated tagline /></div>
+          <button class="btn btn-secondary sg-replay" type="button" data-replay="#intro-demo">Play the intro again</button>
+        </div>
+        <div class="tile tile-forest"><Wordmark tone="cream" width="min(44vw, 220px)" /></div>
+        <div class="tile tile-card icon-row">
+          <AppIcon size={96} />
+          <AppIcon size={60} />
+          <AppIcon size={40} />
+        </div>
+        <div class="tile tile-card loader-tile">
+          <Loader size={64} label="Loading example" />
+          <p class="small muted">Checking this food…</p>
+        </div>
+      </div>
+      <ul class="sg-rules">
+        <li>Outfit SemiBold outlines with slightly rounded corners. The i has no dot of its own; the sun dot sits on it.</li>
+        <li>Forest on light grounds, cream on forest. The dot is always sun.</li>
+        <li>Keep clear space of one “o” height on every side. Smallest size on screen: 96 px wide. Below that, use the app icon.</li>
+        <li>Intro: letters rise 70 ms apart, the dot drops onto the i with a small squash, then the tagline fades in. About 1.4 s. With reduced motion it shows complete at once.</li>
+      </ul>
+    </section>
+
+    <!-- COLOUR -->
+    <section id="colour" class="sg-sec" aria-labelledby="h-colour">
+      <div class="sg-head"><span class="sg-num">02</span><h2 id="h-colour">Colour</h2></div>
+      <ul class="swatches">
+        {
+          swatches.map((s) => (
+            <li class="swatch">
+              <span class:list={['swatch-chip', s.dark && 'is-dark']} style={`background:${hex[s.token]}`}>
+                <span class="tnum">{hex[s.token]}</span>
+              </span>
+              <span class="swatch-name">{s.token}</span>
+              <span class="small muted">{s.use}</span>
+            </li>
+          ))
+        }
+      </ul>
+
+      <h3>Contrast</h3>
+      <p class="muted">Worked out from the tokens at build time. Text needs 4.5:1; large text and graphics need 3:1.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Contrast table">
+        <table class="sg-table">
+          <thead><tr><th scope="col">Sample</th><th scope="col">Pair</th><th scope="col">Used for</th><th scope="col" class="num">Ratio</th><th scope="col">Result</th></tr></thead>
+          <tbody>
+            {
+              pairs.map((p) => {
+                const r = ratio(hex[p.fg], hex[p.bg]);
+                const need = p.large ? 3 : 4.5;
+                return (
+                  <tr>
+                    <td><span class="pair-chip" style={`background:${hex[p.bg]};color:${hex[p.fg]}`}>Aa</span></td>
+                    <td>{p.fg} on {p.bg}</td>
+                    <td>{p.use}</td>
+                    <td class="num">{r.toFixed(1)}:1</td>
+                    <td>{r >= need ? `Passes ${need}:1` : `Below ${need}:1`}</td>
+                  </tr>
+                );
+              })
+            }
+          </tbody>
+        </table>
+      </div>
+      <ul class="sg-rules">
+        <li>Sun appears at most once per view. It is never text on cream; use sun-deep when accent text must be read.</li>
+        <li>The tints are backgrounds only. They never carry text colour and are never the only sign of a state.</li>
+        <li>The app’s green, amber and red result colours appear only inside drawings of the app’s screens.</li>
+      </ul>
+    </section>
+
+    <!-- TYPE -->
+    <section id="type" class="sg-sec" aria-labelledby="h-type">
+      <div class="sg-head"><span class="sg-num">03</span><h2 id="h-type">Type</h2></div>
+      <div class="type-grid">
+        <div class="type-row"><span class="type-meta">H1 · Outfit SemiBold · 40 to 56</span><p class="as-h1">Just right, for you.</p></div>
+        <div class="type-row"><span class="type-meta">H2 · Outfit SemiBold · 30 to 36</span><p class="as-h2">A portion that fits your target</p></div>
+        <div class="type-row"><span class="type-meta">H3 · Outfit SemiBold · 24</span><p class="as-h3">How much can I have?</p></div>
+        <div class="type-row"><span class="type-meta">H4 · Outfit SemiBold · 20</span><p class="as-h4">Portions in cups, not grams</p></div>
+        <div class="type-row"><span class="type-meta">Lede · system font · 20 to 22</span><p class="lede">Scan any packaged food and see how a portion fits your carb target, before you eat it.</p></div>
+        <div class="type-row">
+          <span class="type-meta">Body · system font · 18 / 1.6 · 68 characters</span>
+          <p>
+            A food is not good or bad. A portion fits your carb target or it doesn’t. Sopiva never grades a brand or a
+            product. It shows how a portion fits you, and why. Body text uses the system font, so it looks like the app
+            on an iPhone, with Inter as the fallback elsewhere.
+          </p>
+        </div>
+        <div class="type-row"><span class="type-meta">Small · 15</span><p class="small muted">For information only. Your care team sets your targets.</p></div>
+        <div class="type-row">
+          <span class="type-meta">Numbers · tabular figures</span>
+          <table class="sg-table carb-demo">
+            <caption class="visually-hidden">Sample food: net carbs by portion against a 45 g breakfast target</caption>
+            <thead><tr><th scope="col">Portion</th><th scope="col" class="num">Net carbs</th><th scope="col" class="num">Of a 45 g target</th></tr></thead>
+            <tbody>
+              <tr><td>¼ cup</td><td class="num">6 g</td><td class="num">13%</td></tr>
+              <tr><td>½ cup</td><td class="num">12 g</td><td class="num">27%</td></tr>
+              <tr><td>1 cup</td><td class="num">24 g</td><td class="num">53%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <ul class="sg-rules">
+        <li>No thin or light weights, no italic body text, no long text in capitals.</li>
+        <li>Sizes are set in rem, so the page follows the reader’s own text size and stays readable at 200% zoom.</li>
+      </ul>
+    </section>
+
+    <!-- CONTROLS -->
+    <section id="controls" class="sg-sec" aria-labelledby="h-controls">
+      <div class="sg-head"><span class="sg-num">04</span><h2 id="h-controls">Controls</h2></div>
+      <div class="controls">
+        <div class="control-row">
+          <a class="btn btn-primary" href="#controls">See how it works</a>{' '}
+          <a class="btn btn-secondary" href="#controls">Read the library</a>{' '}
+          <a class="btn btn-quiet" href="#controls">See alternatives</a>
+        </div>
+        <div class="control-row">
+          <AppStoreButton />
+          <p class="small muted">Shown until <code>appStoreLive</code> is set to true in the site config.</p>
+        </div>
+        <div class="control-row" role="group" aria-label="Portion example">
+          <button class="chip" type="button" aria-pressed="false">¼ cup</button>
+          <button class="chip" type="button" aria-pressed="true">½ cup</button>
+          <button class="chip" type="button" aria-pressed="false">1 cup</button>
+          <p class="small muted">Selected is a tint fill plus a 2 px forest-mid border, never the tint alone.</p>
+        </div>
+        <div class="panels">
+          <div class="card stack"><h3 class="as-h4">Card</h3><p class="small muted">White on cream with a line border. Borders over shadows.</p></div>
+          <div class="panel-tint stack"><h3 class="as-h4">Tint panel</h3><p class="small">A soft forest-tint ground for highlights.</p></div>
+          <div class="panel-sun stack"><h3 class="as-h4">Tip</h3><p class="small">A sun-tint ground for tips and callouts.</p></div>
+        </div>
+      </div>
+      <ul class="sg-rules">
+        <li>Every tap target is at least 44 px tall. Focus shows a 3 px forest-mid ring. Try the Tab key on this page.</li>
+      </ul>
+    </section>
+
+    <!-- KIT -->
+    <section id="kit" class="sg-sec" aria-labelledby="h-kit">
+      <div class="sg-head"><span class="sg-num">05</span><h2 id="h-kit">Illustration kit</h2></div>
+      <p class="muted">
+        Original drawings in one style: 2.5 px rounded strokes, forest lines, soft fills and a white label that carries a
+        category icon. They match the drawn packs in the app. Any pack can carry any icon.
+      </p>
+
+      <div class="kit-hero">
+        <figure class="tile tile-cream" data-rise>
+          <Illustration name="bag" icon="snacks" size="min(100%, 260px)" animate alt="A drawn snack bag on a white disc with a dotted ring, three leaves and one sun dot" />
+          <figcaption class="small muted">On cream, with its backdrop: disc, dotted ring, floating leaves and the one sun dot.</figcaption>
+        </figure>
+        <figure class="tile tile-forest" data-rise>
+          <Illustration name="bottle" icon="drinks" tone="dark" size="min(100%, 260px)" animate sun={false} alt="The same style in cream lines on forest: a drawn bottle" />
+          <figcaption class="small">On forest, in cream lines, as in the app’s result header.</figcaption>
+        </figure>
+      </div>
+
+      {
+        PIECE_GROUPS.map((g) => (
+          <div class="kit-group">
+            <h3>{g.title}</h3>
+            <ul class="kit-grid">
+              {g.pieces.map((name) =>
+                name === 'cup' ? (
+                  <>
+                    <li class="kit-item"><Illustration name="cup" label="¼" fill={0.25} backdrop={false} size={120} /><span class="small">cup, ¼</span></li>
+                    <li class="kit-item"><Illustration name="cup" label="½" fill={0.5} backdrop={false} size={120} /><span class="small">cup, ½</span></li>
+                    <li class="kit-item"><Illustration name="cup" label="1" fill={0.95} backdrop={false} size={120} /><span class="small">cup, 1</span></li>
+                  </>
+                ) : (
+                  <li class="kit-item">
+                    <Illustration name={name} {...pieceOptions[name]} backdrop={false} size={120} animate={name === 'barcode'} />
+                    <span class="small">{pieceTitle(name)}</span>
+                  </li>
+                ),
+              )}
+            </ul>
+          </div>
+        ))
+      }
+    </section>
+
+    <!-- ICONS -->
+    <section id="icons" class="sg-sec" aria-labelledby="h-icons">
+      <div class="sg-head"><span class="sg-num">06</span><h2 id="h-icons">Category icons</h2></div>
+      <p class="muted">{ICON_NAMES.length} line icons on a 24 px grid with rounded ends. No emoji anywhere.</p>
+      <ul class="icon-grid">
+        {
+          ICON_NAMES.map((n) => (
+            <li>
+              <span class="icon-tile"><CategoryIcon name={n} size={32} /></span>
+              <span class="icon-name">{n}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <!-- COVERS -->
+    <section id="covers" class="sg-sec" aria-labelledby="h-covers">
+      <div class="sg-head"><span class="sg-num">07</span><h2 id="h-covers">Cover art</h2></div>
+      <p class="muted">
+        Every article gets its own cover, drawn from the kit by its category and its web address. The same address always
+        gives the same cover, so nobody has to draw anything, and thousands of articles stay one family.
+      </p>
+      <h3>One per library category</h3>
+      <ul class="cover-grid">
+        {
+          categories.map((c) => (
+            <li>
+              <CoverArt category={c.id} seed={`sample-${c.id}`} />
+              <span class="cover-cap"><CategoryIcon name={c.icon} size={20} /> {c.title}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <h3>One category, six articles</h3>
+      <p class="muted">All six are Breakfast. Only the article address changes.</p>
+      <ul class="cover-grid">
+        {
+          coverSeeds.map((s) => (
+            <li>
+              <CoverArt category="breakfast" seed={s} />
+              <span class="cover-cap"><code>{s}</code></span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <!-- APP -->
+    <section id="app" class="sg-sec" aria-labelledby="h-app">
+      <div class="sg-head"><span class="sg-num">08</span><h2 id="h-app">App screens</h2></div>
+      <div class="app-row">
+        <div data-rise>
+          <PhoneFrame width={300} label="Sopiva result screen for a sample food. Good for you. Half a cup has 12 grams of net carbs, 27 percent of a 45 gram breakfast target. It leaves 33 grams for the rest of breakfast.">
+            <ResultScreen grade="good" product={heroFood.name} meta={heroFood.meta} portions={heroFood.portions} target={heroFood.target} selected={1} />
+          </PhoneFrame>
+        </div>
+        <div style="display: grid; gap: var(--space-5)">
+          <p>
+            The app is shown in a drawn phone frame, with a result screen built in code from the approved result board.
+            The food is an invented sample. No real brand appears in any app drawing.
+          </p>
+          <ul class="sg-rules">
+            <li>This is the only place the result colours appear. Here: the green “Good for you” header.</li>
+            <li>The result always has its own icon and title, so colour is never the only signal.</li>
+            <li>One message at a time: “Leaves 33 g for the rest of your breakfast”.</li>
+            <li>The whole frame is one image to a screen reader, with a full text description.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- MOTION -->
+    <section id="motion" class="sg-sec" aria-labelledby="h-motion">
+      <div class="sg-head"><span class="sg-num">09</span><h2 id="h-motion">Motion</h2></div>
+      <p class="muted">Short, eased and purposeful. The first frame is always complete, and nothing waits on an animation.</p>
+      <ul class="motion-grid">
+        <li class="tile tile-card">
+          <Illustration name="sprout" size={150} animate sun={false} />
+          <h3 class="as-h4">Floating leaves</h3>
+          <p class="small muted">6 px up and down over 4 s.</p>
+        </li>
+        <li class="tile tile-card">
+          <Illustration name="barcode" size={150} backdrop={false} animate />
+          <h3 class="as-h4">Scan line</h3>
+          <p class="small muted">One slow pass down and back.</p>
+        </li>
+        <li class="tile tile-card">
+          <div id="rise-demo"><Illustration name="bowl" size={150} backdrop={false} /></div>
+          <h3 class="as-h4">Rise on enter</h3>
+          <p class="small muted">18 px over 600 ms. Never a fade from nothing.</p>
+          <button class="btn btn-secondary sg-replay" type="button" data-rise-replay="#rise-demo">Play again</button>
+        </li>
+        <li class="tile tile-card">
+          <div class="loader-box"><Loader size={72} label="Loading example" /></div>
+          <h3 class="as-h4">Loading dot</h3>
+          <p class="small muted">The sun dot pulses with a fading ring.</p>
+        </li>
+      </ul>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Motion tokens">
+        <table class="sg-table">
+          <thead><tr><th scope="col">Token</th><th scope="col">Value</th><th scope="col">Used for</th></tr></thead>
+          <tbody>
+            <tr><td><code>--dur-1</code></td><td>150 ms</td><td>Hover, press, focus</td></tr>
+            <tr><td><code>--dur-2</code></td><td>300 ms</td><td>Chips, panels, small moves</td></tr>
+            <tr><td><code>--dur-3</code></td><td>600 ms</td><td>Rise on enter, sheets</td></tr>
+            <tr><td><code>--ease-out</code></td><td>cubic-bezier(.2, .8, .2, 1)</td><td>Almost everything</td></tr>
+            <tr><td><code>--ease-pop</code></td><td>cubic-bezier(.2, 1.5, .4, 1)</td><td>A badge landing</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="sg-rules">
+        <li>With “reduce motion” turned on, every animation on this page stops and shows its end state.</li>
+        <li>No scroll-jacking, no parallax on text, nothing that flashes.</li>
+      </ul>
+    </section>
+  </div>
+
+  <script>
+    function setUpReplay() {
+      document.querySelectorAll<HTMLButtonElement>('[data-replay]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const host = document.querySelector<HTMLElement>(btn.dataset.replay!);
+          if (!host) return;
+          // Restart the CSS intro by re-inserting the node.
+          const clone = host.firstElementChild!.cloneNode(true);
+          host.replaceChildren(clone);
+        });
+      });
+      document.querySelectorAll<HTMLButtonElement>('[data-rise-replay]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const el = document.querySelector<HTMLElement>(btn.dataset.riseReplay!);
+          if (!el) return;
+          el.classList.remove('rise');
+          void el.offsetWidth;
+          el.classList.add('rise');
+        });
+      });
+    }
+    document.addEventListener('astro:page-load', setUpReplay);
+  </script>
+</BaseLayout>
+
+<style>
+  .sg {
+    padding-top: var(--space-10);
+  }
+  .sg-top {
+    padding-bottom: var(--space-8);
+  }
+  .sg-toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding-top: var(--space-3);
+  }
+  .sg-toc a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    background: var(--card);
+    font-weight: 600;
+    font-size: var(--text-small);
+    text-decoration: none;
+  }
+  .sg-toc a:hover {
+    border-color: var(--forest-mid);
+  }
+  .sg-sec {
+    border-top: 1px solid var(--line);
+    padding-block: var(--space-10);
+    display: grid;
+    gap: var(--space-5);
+  }
+  .sg-sec h3 {
+    margin-top: var(--space-5);
+  }
+  .sg-sec h3.as-h4 {
+    margin-top: 0;
+  }
+  .sg-head {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-4);
+  }
+  .sg-num {
+    font: 600 var(--text-small) / 1 var(--font-display);
+    color: var(--sun-deep);
+    font-variant-numeric: tabular-nums;
+  }
+  .sg-rules {
+    margin: 0;
+    padding-left: 1.2em;
+    display: grid;
+    gap: var(--space-2);
+    max-width: var(--measure);
+    color: var(--ink-2);
+    font-size: 1rem;
+  }
+  .sg-rules li::marker {
+    color: var(--forest-mid);
+  }
+
+  /* Tiles */
+  .tile {
+    border-radius: var(--radius-lg);
+    padding: var(--space-6) var(--space-5);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-4);
+    text-align: center;
+    margin: 0;
+    min-width: 0;
+  }
+  .tile-cream {
+    background: var(--cream);
+    border: 1px solid var(--line);
+  }
+  .tile-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+  }
+  .tile-forest {
+    background: radial-gradient(circle at 30% 22%, var(--icon-from), var(--icon-to) 90%);
+    color: var(--cream);
+  }
+
+  /* Logo */
+  .logo-grid {
+    display: grid;
+    gap: var(--space-3);
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .logo-grid > * {
+    grid-column: span 6;
+    min-height: 200px;
+  }
+  .logo-main {
+    min-height: 320px;
+    background: var(--card);
+  }
+  .icon-row {
+    flex-direction: row;
+    align-items: flex-end;
+    gap: var(--space-5);
+  }
+  @media (min-width: 720px) {
+    .logo-main {
+      grid-column: span 6;
+    }
+    .logo-grid > :not(.logo-main) {
+      grid-column: span 2;
+    }
+  }
+
+  /* Colour */
+  .swatches {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: var(--space-4) var(--space-3);
+  }
+  .swatch {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .swatch-chip {
+    height: 92px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--line);
+    display: flex;
+    align-items: flex-end;
+    padding: 10px 12px;
+    font-size: var(--text-label);
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+  .swatch-chip.is-dark {
+    color: #fff;
+    border-color: transparent;
+  }
+  .swatch-name {
+    font: 600 1.0625rem/1.3 var(--font-display);
+    color: var(--forest);
+  }
+  .table-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--card);
+  }
+  .sg-table {
+    width: 100%;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+  .sg-table th,
+  .sg-table td {
+    text-align: left;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  .sg-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  .sg-table th {
+    font: 600 var(--text-small) / 1.3 var(--font-text);
+    color: var(--ink-2);
+  }
+  .sg-table .num {
+    text-align: right;
+  }
+  .pair-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 36px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+    font: 600 1.0625rem/1 var(--font-display);
+  }
+
+  /* Type */
+  .type-grid {
+    display: grid;
+  }
+  .type-row {
+    display: grid;
+    gap: var(--space-2);
+    padding-block: var(--space-5);
+    border-top: 1px solid var(--line);
+  }
+  .type-row:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .type-meta {
+    font-size: var(--text-label);
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+  @media (min-width: 900px) {
+    .type-row {
+      grid-template-columns: 260px minmax(0, 1fr);
+      align-items: baseline;
+      gap: var(--space-5);
+    }
+  }
+  .as-h1,
+  .as-h2,
+  .as-h3,
+  .as-h4 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: var(--forest);
+    text-wrap: balance;
+  }
+  .as-h1 {
+    font-size: var(--text-h1);
+    line-height: 1.07;
+    letter-spacing: -0.015em;
+  }
+  .as-h2 {
+    font-size: var(--text-h2);
+    line-height: 1.16;
+    letter-spacing: -0.01em;
+  }
+  .as-h3 {
+    font-size: var(--text-h3);
+    line-height: 1.25;
+  }
+  .as-h4 {
+    font-size: var(--text-h4);
+    line-height: 1.3;
+  }
+  .carb-demo {
+    max-width: 460px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow: hidden;
+  }
+
+  /* Controls */
+  .controls {
+    display: grid;
+    gap: var(--space-5);
+  }
+  .control-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .panels {
+    display: grid;
+    gap: var(--space-3);
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+  .panels .stack {
+    --flow: var(--space-2);
+  }
+
+  /* Kit */
+  .kit-hero {
+    display: grid;
+    gap: var(--space-3);
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  }
+  .kit-hero .tile {
+    padding-block: var(--space-8) var(--space-6);
+    gap: var(--space-6);
+    background-color: var(--cream);
+  }
+  .kit-group {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .kit-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: var(--space-3);
+  }
+  .kit-item {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: var(--space-3) var(--space-2) var(--space-4);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--ink-2);
+    text-align: center;
+  }
+
+  /* Icons */
+  .icon-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: var(--space-4) var(--space-2);
+  }
+  .icon-grid li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .icon-tile {
+    width: 64px;
+    height: 64px;
+    border-radius: var(--radius-md);
+    background: var(--card);
+    border: 1px solid var(--line);
+    color: var(--forest);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .icon-name {
+    font-size: var(--text-label);
+    color: var(--ink-2);
+  }
+
+  /* Covers */
+  .cover-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+    gap: var(--space-5) var(--space-4);
+  }
+  .cover-grid li {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .cover-grid :global(.cover-art) {
+    border: 1px solid var(--line);
+  }
+  .cover-cap code {
+    font-weight: 400;
+    font-size: var(--text-small);
+  }
+  .cover-cap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font: 600 1.0625rem/1.3 var(--font-display);
+    color: var(--forest);
+  }
+
+  /* App */
+  .app-row {
+    display: grid;
+    gap: var(--space-8);
+    justify-items: center;
+    align-items: center;
+  }
+  @media (min-width: 820px) {
+    .app-row {
+      grid-template-columns: auto minmax(0, 1fr);
+      justify-items: start;
+    }
+  }
+
+  /* Motion */
+  .motion-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--space-3);
+  }
+  .motion-grid .tile {
+    gap: var(--space-2);
+    justify-content: flex-start;
+  }
+  .loader-box {
+    height: 150px;
+    display: flex;
+    align-items: center;
+  }
+  .sg-replay {
+    min-height: 44px;
+    font-size: 1rem;
+    margin-top: var(--space-2);
+  }
+</style>

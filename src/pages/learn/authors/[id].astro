@@ -1,0 +1,76 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import LibraryLayout from '@/layouts/LibraryLayout.astro';
+import PieceList from '@/components/library/PieceList.astro';
+import CategoryIcon from '@/components/illustrations/CategoryIcon.astro';
+import { ICONS, type IconName } from '@/components/illustrations/kit';
+import { getLibrary, type Piece } from '@/lib/library';
+
+export async function getStaticPaths() {
+  const all = await getLibrary();
+  const authors = await getCollection('authors');
+  return authors
+    .map((author) => ({
+      author,
+      wrote: all.filter((p) => p.data.author.id === author.id),
+      reviewed: all.filter((p) => p.data.reviewer?.id === author.id),
+    }))
+    .filter((a) => a.wrote.length + a.reviewed.length > 0)
+    .map((a) => ({ params: { id: a.author.id }, props: a }));
+}
+const { author, wrote, reviewed } = Astro.props as { author: CollectionEntry<'authors'>; wrote: Piece[]; reviewed: Piece[] };
+const a = author.data;
+const icon = (a.avatar in ICONS ? a.avatar : 'person') as IconName;
+---
+
+<LibraryLayout
+  title={a.name}
+  description={`Pieces written or reviewed by ${a.name} in the Sopiva library.`}
+  crumbs={[{ label: 'Library', href: '/learn/' }, { label: a.name }]}
+  noindex={a.placeholder}
+>
+  <header class="author-head">
+    {a.photo ? <img class="author-pic" src={a.photo} alt={`Portrait of ${a.name}`} width="96" height="96" /> : <span class="author-pic"><CategoryIcon name={icon} size={44} /></span>}
+    <div>
+      <h1>{a.name}</h1>
+      {a.credentials && <p class="author-cred">{a.credentials}</p>}
+      <p class="muted">{a.bio}</p>
+    </div>
+  </header>
+  {wrote.length > 0 && <section class="author-sec"><h2>Written</h2><PieceList pieces={wrote} compact /></section>}
+  {reviewed.length > 0 && <section class="author-sec"><h2>Reviewed</h2><PieceList pieces={reviewed} compact /></section>}
+</LibraryLayout>
+
+<style>
+  .author-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-5);
+    align-items: center;
+    padding-block: var(--space-4) var(--space-8);
+  }
+  .author-head > div {
+    flex: 1 1 280px;
+    display: grid;
+    gap: var(--space-2);
+  }
+  .author-pic {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: var(--forest-tint);
+    color: var(--forest);
+    display: grid;
+    place-items: center;
+    object-fit: cover;
+  }
+  .author-cred {
+    font-weight: 600;
+  }
+  .author-sec {
+    display: grid;
+    gap: var(--space-5);
+    padding-block: var(--space-6);
+    border-top: 1px solid var(--line);
+  }
+</style>

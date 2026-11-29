@@ -1,0 +1,73 @@
+---
+/**
+ * A drawn phone frame. Put a 390px-wide app screen drawing in the slot; it is scaled to fit.
+ * The whole frame is one image to assistive technology, so always describe it in `label`.
+ *
+ * Size: pass `width` (CSS pixels), or leave it out and set the unitless `--pwn` variable
+ * on the frame from a parent stylesheet, for example in media queries:
+ *   .hero :global(.phone) { --pwn: 260; }
+ */
+interface Props {
+  width?: number;
+  label: string;
+  class?: string;
+}
+const { width, label, class: cls } = Astro.props;
+---
+
+<div class:list={['phone', cls]} role="img" aria-label={label} style={width ? `--pwn:${width}` : undefined}>
+  <div class="phone-screen">
+    <div class="phone-content" aria-hidden="true" inert><slot /></div>
+  </div>
+  <span class="phone-island"></span>
+  <span class="phone-btn"></span>
+</div>
+
+<style>
+  .phone {
+    --pwn: 300;
+    --pw: calc(var(--pwn) * 1px);
+    --bezel: calc(var(--pw) * 0.034);
+    /* inner width = pw - 2 * bezel - 5px of border, over the 390px design width */
+    --s: calc((var(--pwn) * 0.932 - 5) / 390);
+    position: relative;
+    width: var(--pw);
+    padding: var(--bezel);
+    border: 2.5px solid var(--forest);
+    border-radius: calc(var(--pw) * 0.155);
+    background: var(--card);
+    flex-shrink: 0;
+  }
+  .phone-screen {
+    aspect-ratio: 390 / 844;
+    overflow: hidden;
+    border-radius: calc(var(--pw) * 0.125);
+    background: var(--cream);
+    position: relative;
+  }
+  .phone-content {
+    width: 390px;
+    height: 844px;
+    transform: scale(var(--s));
+    transform-origin: 0 0;
+  }
+  .phone-island {
+    position: absolute;
+    top: calc(var(--bezel) + var(--pw) * 0.028);
+    left: 50%;
+    width: calc(var(--pw) * 0.27);
+    height: calc(var(--pw) * 0.075);
+    transform: translateX(-50%);
+    border-radius: 999px;
+    background: var(--forest-deep);
+  }
+  .phone-btn {
+    position: absolute;
+    right: -6px;
+    top: 26%;
+    width: 4px;
+    height: 11%;
+    border-radius: 2px;
+    background: var(--forest);
+  }
+</style>

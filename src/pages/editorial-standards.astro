@@ -1,0 +1,84 @@
+---
+/**
+ * Editorial standards: how library pieces are written, reviewed, sourced, dated and corrected.
+ * Everything here describes what the site's content system actually enforces.
+ * TODO(owner): read this page as a promise to readers. Change anything you will not do.
+ * TODO(owner): decide whether to say here that drafts are written with AI help and checked by a person.
+ */
+import PageLayout from '@/layouts/PageLayout.astro';
+import { site } from '@/config/site';
+---
+
+<PageLayout
+  title="Editorial standards"
+  description="How the Sopiva library is written, reviewed, sourced, dated and corrected, and the rules every piece has to pass before it is published."
+  eyebrow="Editorial standards"
+  heading="How the library is written"
+  lede="Food advice for people with diabetes has to be right. These are the rules every piece in the library follows."
+>
+  <section class="band section" aria-label="Standards">
+    <div class="wrap">
+      <div class="prose">
+        <h2 id="writing">Writing</h2>
+        <p>
+          Every piece names its author. We write in plain US English, in short sentences, for a reader who is busy and
+          may be newly diagnosed. We explain a term the first time we use it.
+        </p>
+        <ul>
+          <li>We do not use fear, guilt or shame. No food is called good or bad.</li>
+          <li>We put the person first: “people with diabetes”.</li>
+          <li>We may name a brand to state a fact. We never run a brand down.</li>
+          <li>We never promise a result for your blood sugar or your A1C.</li>
+        </ul>
+
+        <h2 id="review">Review</h2>
+        <p>
+          A piece shows “Reviewed by” only when a named reviewer has checked it, with their credentials and the date of
+          the review. If you do not see that line, the piece has not had that review.
+        </p>
+        <p>A piece stays unpublished until it has a real, named author. Drafts are never part of the public site.</p>
+
+        <h2 id="sources">Sources</h2>
+        <p>
+          Every piece lists its sources at the end, numbered and linked, with the publisher of each one. A piece with
+          no sources cannot be published: the site refuses to build.
+        </p>
+        <p>We look first to:</p>
+        <ul>
+          <li>the American Diabetes Association’s Standards of Care,</li>
+          <li>US government sources: the CDC, the NIDDK, the FDA and USDA FoodData Central,</li>
+          <li>peer-reviewed research, such as the published international tables of glycemic index values.</li>
+        </ul>
+        <p>Food numbers on this site are typical values. The label on your own pack is always the final word.</p>
+
+        <h2 id="dates">Dates</h2>
+        <p>
+          Every piece shows the date it was last updated. That date changes only when the piece has been checked or
+          changed, not to make it look new.
+        </p>
+
+        <h2 id="corrections">Corrections</h2>
+        <p>
+          If you find a mistake, write to <a href={`mailto:${site.contactEmail}?subject=Correction`}>{site.contactEmail}</a>{' '}
+          with the page and what is wrong. When we fix an error of fact, we change the piece and its updated date.
+        </p>
+
+        <h2 id="checks">Checks before publishing</h2>
+        <p>Before the site is published, a program reads every piece and stops the build if it finds:</p>
+        <ul>
+          <li>words we do not use about food, such as “junk” or “guilt-free”,</li>
+          <li>a claim that Sopiva treats, reverses or cures anything,</li>
+          <li>a piece without sources, or a description that is too long,</li>
+          <li>a picture without a text description,</li>
+          <li>a link to a page that does not exist.</li>
+        </ul>
+
+        <h2 id="not-advice">What the library is not</h2>
+        <p>
+          The library gives general nutrition information. It is not medical advice and it does not replace your
+          doctor, dietitian or diabetes educator. <a href="/medical-disclaimer/">Read the full disclaimer</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+</PageLayout>

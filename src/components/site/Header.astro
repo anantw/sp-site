@@ -1,0 +1,212 @@
+---
+/**
+ * Site header. Wide screens show the links in a row. Narrow screens show a Menu button
+ * that opens a panel; it is a native <details>, so it works with no script at all.
+ */
+import Wordmark from '@/components/brand/Wordmark.astro';
+import { mainNav, menuExtra, isCurrent } from '@/config/nav';
+const path = Astro.url.pathname;
+---
+
+<header class="site-header">
+  <div class="wrap site-header-in">
+    <a class="site-logo" href="/" aria-label="Sopiva home">
+      <Wordmark width={104} labelled={false} />
+    </a>
+    <nav aria-label="Main">
+      <ul class="nav-row">
+        {
+          mainNav.map((l) => (
+            <li>
+              <a href={l.href} aria-current={isCurrent(l, path) ? 'page' : undefined}>
+                {l.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <details class="menu" data-menu>
+        <summary>
+          <svg class="menu-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+          <svg class="menu-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+          <span>Menu</span>
+        </summary>
+        <div class="menu-panel">
+          <ul>
+            {
+              mainNav.map((l) => (
+                <li>
+                  <a class="menu-main" href={l.href} aria-current={isCurrent(l, path) ? 'page' : undefined}>
+                    {l.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+          <ul class="menu-extra">
+            {
+              menuExtra.map((l) => (
+                <li>
+                  <a href={l.href} aria-current={isCurrent(l, path) ? 'page' : undefined}>
+                    {l.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </details>
+    </nav>
+  </div>
+</header>
+
+<script>
+  // Small comforts only: Escape and a tap outside close the menu. It opens and closes without this.
+  function setUpMenu() {
+    const menu = document.querySelector<HTMLDetailsElement>('[data-menu]');
+    if (!menu || menu.dataset.ready) return;
+    menu.dataset.ready = '1';
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menu.open) {
+        menu.open = false;
+        menu.querySelector('summary')?.focus();
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (menu.open && !menu.contains(e.target as Node)) menu.open = false;
+    });
+  }
+  document.addEventListener('astro:page-load', setUpMenu);
+</script>
+
+<style>
+  .site-header {
+    border-bottom: 1px solid var(--line);
+    background: var(--cream);
+    position: relative;
+    z-index: 20;
+  }
+  .site-header-in {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: 72px;
+  }
+  .site-logo {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .nav-row {
+    display: none;
+    gap: 4px;
+  }
+  .nav-row a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    font-size: 1rem;
+    white-space: nowrap;
+    text-decoration: none;
+    color: var(--forest);
+  }
+  .nav-row a:hover,
+  .menu-panel a:hover {
+    background: var(--forest-tint);
+    color: var(--forest);
+  }
+  a[aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+  }
+
+  /* Mobile menu */
+  .menu summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 2px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--card);
+    color: var(--forest);
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+  }
+  .menu summary::-webkit-details-marker {
+    display: none;
+  }
+  .menu-close,
+  .menu[open] .menu-open {
+    display: none;
+  }
+  .menu[open] .menu-close {
+    display: block;
+  }
+  .menu[open] summary {
+    border-color: var(--forest-mid);
+    background: var(--forest-tint);
+  }
+  .menu-panel {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    background: var(--cream);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 18px 30px -18px rgb(15 58 36 / 0.35);
+    padding: var(--space-3) var(--gutter) var(--space-5);
+  }
+  .menu-panel a {
+    display: flex;
+    align-items: center;
+    min-height: 52px;
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    color: var(--forest);
+  }
+  .menu-main {
+    font: 600 var(--text-h4) / 1.2 var(--font-display);
+  }
+  .menu-panel a[aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+  }
+  .menu-extra {
+    margin-top: var(--space-3);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  }
+  .menu-extra a {
+    font-weight: 600;
+    font-size: 1rem;
+    min-height: 48px;
+  }
+
+  @media (min-width: 940px) {
+    .nav-row {
+      display: flex;
+    }
+    .menu {
+      display: none;
+    }
+  }
+</style>

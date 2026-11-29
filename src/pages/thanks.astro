@@ -1,0 +1,28 @@
+---
+/** Shown after the meal plan sign-up. Set this address as the "after sign-up" page in the email provider. */
+import '@/styles/pages.css';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Illustration from '@/components/illustrations/Illustration.astro';
+---
+
+<BaseLayout title="Check your inbox" description="Thanks for signing up for the free Sopiva meal plan." noindex>
+  <section class="wrap thanks">
+    <div data-rise><Illustration name="plate" size="min(100%, 220px)" /></div>
+    <h1>Check your inbox</h1>
+    <p class="lede">Your free 7-day meal plan is on its way. If you don’t see it in a few minutes, look in your spam folder.</p>
+    <p><a class="btn btn-secondary" href="/learn/">Browse the library</a></p>
+  </section>
+</BaseLayout>
+
+<style>
+  .thanks {
+    padding-block: clamp(40px, 8vw, 96px);
+    display: grid;
+    gap: var(--space-4);
+    justify-items: center;
+    text-align: center;
+  }
+  .lede {
+    max-width: 36rem;
+  }
+</style>

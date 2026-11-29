@@ -1,0 +1,84 @@
+---
+import LibraryLayout from '@/layouts/LibraryLayout.astro';
+import CategoryIcon from '@/components/illustrations/CategoryIcon.astro';
+import { ICONS, type IconName } from '@/components/illustrations/kit';
+import { getFoods, foodUrl } from '@/lib/library';
+
+const foods = await getFoods();
+---
+
+<LibraryLayout
+  title="Foods: carbs by household portion"
+  description="Carbs, fiber and net carbs for everyday foods, by cup, spoon and piece, with the portion that fits common carb targets."
+  crumbs={[{ label: 'Library', href: '/learn/' }, { label: 'Foods' }]}
+  noindex={foods.length === 0}
+>
+  <header style="display: grid; gap: var(--space-3); padding-block: var(--space-4) var(--space-8)">
+    <h1>Foods</h1>
+    <p class="lede">Carbs by cup, spoon and piece, one food per page.</p>
+  </header>
+  {
+    foods.length > 0 ? (
+      <ul class="foods">
+        {foods.map((f) => {
+          const p = f.data.portions[Math.min(1, f.data.portions.length - 1)]!;
+          const icon = (f.data.icon in ICONS ? f.data.icon : 'plant') as IconName;
+          return (
+            <li>
+              <span class="foods-icon"><CategoryIcon name={icon} size={28} /></span>
+              <div>
+                <a href={foodUrl(f.id)}>{f.data.name}</a>
+                <p class="small muted tnum">{p.label}: {p.carbs} g carbs, {p.fiber} g fiber{f.data.draft && ' · Draft'}</p>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    ) : (
+      <p class="muted">The first food pages are being checked. They open soon.</p>
+    )
+  }
+</LibraryLayout>
+
+<style>
+  .foods {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: var(--space-3);
+  }
+  .foods li {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: center;
+    padding: var(--space-4) var(--space-5);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+  }
+  .foods-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: var(--radius-md);
+    background: var(--forest-tint);
+    color: var(--forest);
+    display: grid;
+    place-items: center;
+  }
+  .foods a {
+    font: 600 var(--text-h4) / 1.3 var(--font-display);
+    text-decoration: none;
+  }
+  .foods a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .foods li:hover a {
+    text-decoration: underline;
+  }
+</style>

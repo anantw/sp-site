@@ -1,0 +1,44 @@
+---
+/**
+ * The invented cereal box used in the home page demos, drawn in the kit style.
+ * "Morning Oat Crunch" is not a real product.
+ */
+import { ICONS } from './kit';
+interface Props {
+  name?: string;
+  class?: string;
+}
+const { name = 'Morning Oat Crunch', class: cls } = Astro.props;
+const words = name.split(' ');
+const line1 = words.slice(0, 2).join(' ');
+const line2 = words.slice(2).join(' ');
+const widths = [2.4, 1.2, 3.2, 1.6, 1.2, 2.8, 1.6, 3.2, 1.2, 2.4, 1.6, 1.2, 3.2];
+let x = 0;
+const bars = widths.map((w) => {
+  const b = { x, w };
+  x += w + 2;
+  return b;
+});
+---
+
+<svg class:list={['sample-box', cls]} viewBox="0 0 220 300" aria-hidden="true" focusable="false">
+  <path d="M176 22l26 14v238l-26 14z" fill="#FFFFFF" stroke="#14482E" stroke-width="2.500" stroke-linejoin="round"></path>
+  <rect x="18" y="12" width="158" height="276" rx="10" fill="#E3EFE6" stroke="#14482E" stroke-width="2.500"></rect>
+  <path d="M18 40h158" fill="none" stroke="#14482E" stroke-width="2.500"></path>
+  <text x="34" y="78" font-family="Outfit, 'Avenir Next', system-ui, sans-serif" font-weight="600" font-size="21" fill="#14482E">{line1}</text>
+  <text x="34" y="103" font-family="Outfit, 'Avenir Next', system-ui, sans-serif" font-weight="600" font-size="21" fill="#14482E">{line2}</text>
+  <circle cx="97" cy="170" r="46" fill="#FFFFFF"></circle>
+  <g transform="translate(61 132) scale(3)" fill="none" stroke="#14482E" stroke-width="0.840" stroke-linecap="round" stroke-linejoin="round" set:html={ICONS.cereal} />
+  <rect x="34" y="236" width="56" height="36" rx="7" fill="#FFFFFF" stroke="#14482E" stroke-width="2"></rect>
+  <g transform="translate(41 243)" fill="#14482E">{bars.map((b) => <rect x={b.x} y="0" width={b.w} height="22" rx="0.500"></rect>)}</g>
+  <path d="M106 248h52M106 260h34" fill="none" stroke="#14482E" stroke-width="2.500" stroke-linecap="round" opacity="0.5"></path>
+</svg>
+
+<style>
+  .sample-box {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+</style>

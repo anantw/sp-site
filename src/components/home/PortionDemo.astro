@@ -1,0 +1,342 @@
+---
+/**
+ * The interactive portion demo. Pick a meal target and a portion; a bar and one sentence update.
+ *
+ * It works with no script: the choices are radio buttons and every answer is already in the
+ * page, shown by CSS `:has()`. A few lines of script only announce the new answer to screen
+ * readers. Verdict colours are not used here, because this is the website, not an app screen:
+ * "over" is shown by a hatched bar, an icon and the words.
+ */
+import SampleBox from '@/components/illustrations/SampleBox.astro';
+import CategoryIcon from '@/components/illustrations/CategoryIcon.astro';
+import { sampleFood as f } from '@/data/sample-food';
+
+const scaleMax = 80; // grams shown across the full bar
+const targets: readonly number[] = f.targets;
+const portions: readonly { id: string; label: string; net: number }[] = f.portions;
+const combos = targets.flatMap((t) =>
+  portions.map((p) => {
+    const over = p.net > t;
+    const fits = [...portions].reverse().find((q) => q.net <= t);
+    const nb = (text: string) => text.replace(' cup', '\u00a0cup'); // keep "½ cup" on one line
+    const sentence = over
+      ? `${nb(p.label)} is ${p.net - t}\u00a0g over your ${f.occasion} target.`
+      : p.net === t
+        ? `${nb(p.label)} uses all of your ${f.occasion} target.`
+        : `${nb(p.label)} fits your ${f.occasion}, with ${t - p.net}\u00a0g to spare.`;
+    const also = over && fits ? `${nb(fits.label)} fits.` : '';
+    return { t, p, over, sentence, also, pct: Math.round((p.net / t) * 100) };
+  }),
+);
+// One rule per answer: show it when its two radio buttons are checked.
+const css = combos
+  .map((c) => `.demo:has(#demo-t${c.t}:checked):has(#demo-p-${c.p.id}:checked) [data-out="${c.t}-${c.p.id}"]{display:grid}`)
+  .join('\n');
+---
+
+<section class="demo section" id="portion-demo" aria-labelledby="demo-h">
+  <div class="wrap demo-grid">
+    <div class="demo-copy">
+      <p class="eyebrow">Try it</p>
+      <h2 id="demo-h">The same food, three different answers</h2>
+      <p class="lede">
+        A food is not good or bad. A portion fits your carb target or it doesn’t. Change the target or the portion and
+        see for yourself.
+      </p>
+    </div>
+
+    <div class="demo-card" data-portion-demo>
+      <div class="demo-food">
+        <div class="demo-box"><SampleBox name={f.name} /></div>
+        <div>
+          <p class="demo-tag">Sample food</p>
+          <p class="demo-name">{f.name}</p>
+          <p class="small muted">{f.portions[1].net} g net carbs in {f.serving}</p>
+        </div>
+      </div>
+
+      <fieldset>
+        <legend>Your {f.occasion} target</legend>
+        <div class="demo-options">
+          {
+            f.targets.map((t) => (
+              <span class="demo-opt">
+                <input type="radio" name="demo-target" id={`demo-t${t}`} value={t} checked={t === f.defaultTarget} />
+                <label for={`demo-t${t}`}>
+                  {t} g <span class="visually-hidden">of carbs</span>
+                </label>
+              </span>
+            ))
+          }
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Your portion</legend>
+        <div class="demo-options">
+          {
+            f.portions.map((p) => (
+              <span class="demo-opt">
+                <input type="radio" name="demo-portion" id={`demo-p-${p.id}`} value={p.id} checked={p.id === 'h'} />
+                <label for={`demo-p-${p.id}`}>
+                  <span>{p.label}</span>
+                  <span class="demo-sub tnum">{p.net} g</span>
+                </label>
+              </span>
+            ))
+          }
+        </div>
+      </fieldset>
+
+      <div class="demo-outs">
+        {
+          combos.map((c) => (
+            <div class="demo-out" data-out={`${c.t}-${c.p.id}`} data-over={c.over ? 'true' : undefined}>
+              <div class="demo-bar" aria-hidden="true">
+                <span class="demo-fill" style={`width:${(Math.min(c.p.net, c.t) / scaleMax) * 100}%`} />
+                {c.over && <span class="demo-over" style={`left:${(c.t / scaleMax) * 100}%;width:${((c.p.net - c.t) / scaleMax) * 100}%`} />}
+                <span class="demo-mark" style={`left:${(c.t / scaleMax) * 100}%`}>
+                  <span class="demo-mark-label tnum">Target {c.t} g</span>
+                </span>
+              </div>
+              <p class="demo-sentence">
+                <span class="demo-icon"><CategoryIcon name={c.over ? 'over' : 'check'} size={22} stroke={2.4} /></span>
+                <span>
+                  {c.sentence}
+                  {c.also && <span class="demo-also">{c.also}</span>}
+                </span>
+              </p>
+              <p class="small muted tnum">
+                {c.p.net} g of net carbs is {c.pct}% of a {c.t} g target.
+              </p>
+            </div>
+          ))
+        }
+      </div>
+      <p class="visually-hidden" aria-live="polite" data-demo-live></p>
+      <p class="small hint demo-foot">Made-up numbers for a made-up food. For information only. Your care team sets your targets.</p>
+    </div>
+  </div>
+</section>
+
+<style is:global set:html={css}></style>
+
+<script>
+  // Progressive enhancement only: read the visible answer aloud when a choice changes.
+  function setUpPortionDemo() {
+    document.querySelectorAll<HTMLElement>('[data-portion-demo]').forEach((card) => {
+      const live = card.querySelector<HTMLElement>('[data-demo-live]');
+      card.addEventListener('change', () => {
+        const t = card.querySelector<HTMLInputElement>('input[name="demo-target"]:checked')?.value;
+        const p = card.querySelector<HTMLInputElement>('input[name="demo-portion"]:checked')?.value;
+        const out = card.querySelector<HTMLElement>(`[data-out="${t}-${p}"] .demo-sentence`);
+        if (live && out) live.textContent = out.textContent?.trim() ?? '';
+      });
+    });
+  }
+  document.addEventListener('astro:page-load', setUpPortionDemo);
+</script>
+
+<style>
+  .demo-grid {
+    display: grid;
+    gap: var(--space-8);
+    align-items: center;
+  }
+  .demo-copy {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .demo-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-xl);
+    padding: clamp(20px, 4vw, 32px);
+    display: grid;
+    gap: var(--space-5);
+    min-width: 0;
+  }
+  .demo-food {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+  .demo-box {
+    width: 64px;
+    flex-shrink: 0;
+    transform: rotate(-5deg);
+  }
+  .demo-tag {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--sun-tint);
+    color: var(--ink);
+    font-size: var(--text-label);
+    font-weight: 600;
+  }
+  .demo-name {
+    font: 600 var(--text-h4) / 1.3 var(--font-display);
+    color: var(--forest);
+    margin-top: 4px;
+  }
+  fieldset {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  legend {
+    padding: 0;
+    margin-bottom: var(--space-2);
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--ink-2);
+  }
+  .demo-options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+  .demo-opt {
+    position: relative;
+    display: grid;
+  }
+  .demo-opt input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .demo-opt label {
+    min-height: 56px;
+    padding: 8px 6px;
+    border-radius: var(--radius-md);
+    border: 2px solid var(--line);
+    background: var(--card);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font: 600 1.0625rem/1.2 var(--font-text);
+    text-align: center;
+    transition:
+      background-color var(--dur-1) ease,
+      border-color var(--dur-1) ease;
+  }
+  .demo-sub {
+    font-weight: 400;
+    font-size: var(--text-small);
+    color: var(--ink-2);
+  }
+  .demo-opt input:hover + label {
+    border-color: var(--forest-mid);
+  }
+  .demo-opt input:checked + label {
+    background: var(--forest-tint);
+    border-color: var(--forest-mid);
+    color: var(--forest);
+  }
+  .demo-opt input:focus-visible + label {
+    outline: 3px solid var(--forest-mid);
+    outline-offset: 3px;
+  }
+
+  .demo-outs {
+    border-top: 1px solid var(--line);
+    padding-top: var(--space-5);
+    min-height: 11.5rem;
+  }
+  .demo-out {
+    display: none;
+    gap: var(--space-3);
+  }
+  .demo-bar {
+    position: relative;
+    height: 22px;
+    margin-top: 30px;
+    border-radius: var(--radius-pill);
+    background: var(--line);
+  }
+  .demo-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: var(--radius-pill);
+    background: var(--forest-mid);
+    animation: demo-grow var(--dur-2) var(--ease-out);
+    transform-origin: 0 50%;
+  }
+  .demo-out[data-over] .demo-fill {
+    border-radius: var(--radius-pill) 0 0 var(--radius-pill);
+  }
+  .demo-over {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+    background: repeating-linear-gradient(-45deg, var(--forest) 0 5px, var(--forest-tint) 5px 10px);
+  }
+  .demo-mark {
+    position: absolute;
+    top: -8px;
+    bottom: -8px;
+    width: 3px;
+    margin-left: -1.5px;
+    border-radius: 2px;
+    background: var(--ink);
+  }
+  .demo-mark-label {
+    position: absolute;
+    bottom: calc(100% + 2px);
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: var(--text-label);
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .demo-sentence {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-3);
+    align-items: start;
+    margin-top: var(--space-2);
+    font: 600 clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem) / 1.25 var(--font-display);
+    color: var(--forest);
+  }
+  .demo-also {
+    display: block;
+  }
+  .demo-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--forest);
+    color: var(--cream);
+  }
+  .demo-out[data-over] .demo-icon {
+    background: var(--card);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+  }
+  .demo-out[data-over] .demo-sentence {
+    color: var(--ink);
+  }
+  @keyframes demo-grow {
+    from {
+      transform: scaleX(0.6);
+    }
+  }
+  @media (min-width: 900px) {
+    .demo-grid {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: var(--space-10);
+    }
+  }
+</style>

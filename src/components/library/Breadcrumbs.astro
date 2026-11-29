@@ -1,0 +1,76 @@
+---
+/** Breadcrumbs with matching BreadcrumbList data for search engines. The last item is the current page. */
+import { site } from '@/config/site';
+interface Props {
+  items: { label: string; href?: string }[];
+}
+const { items } = Astro.props;
+const trail = [{ label: 'Home', href: '/' }, ...items];
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: trail.map((t, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: t.label,
+    item: new URL(t.href ?? Astro.url.pathname, site.url).href,
+  })),
+};
+---
+
+<nav class="crumbs no-print" aria-label="Breadcrumb">
+  <ol>
+    {
+      trail.map((t, i) => (
+        <li>
+          {t.href && i < trail.length - 1 ? <a href={t.href}>{t.label}</a> : <span aria-current="page">{t.label}</span>}
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+<script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
+
+<style>
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    font-size: var(--text-small);
+    line-height: 1.3;
+  }
+  li {
+    display: inline-flex;
+    align-items: center;
+    color: var(--ink-2);
+  }
+  li + li::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    margin-inline: 10px;
+    border-top: 2px solid var(--ink-3);
+    border-right: 2px solid var(--ink-3);
+    transform: rotate(45deg);
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
+    font-weight: 600;
+  }
+  li {
+    min-width: 0;
+    max-width: 100%;
+  }
+  span[aria-current] {
+    max-width: min(28ch, 68vw);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+</style>

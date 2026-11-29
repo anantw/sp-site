@@ -1,0 +1,190 @@
+---
+/**
+ * Contact and support. One email address for everything; the subject lines help sort the mail.
+ * The company name, postal address and phone come from infilogicsystems.com (src/config/site.ts).
+ */
+import PageLayout from '@/layouts/PageLayout.astro';
+import Illustration from '@/components/illustrations/Illustration.astro';
+import { site } from '@/config/site';
+
+const c = site.company;
+const mail = (subject: string) => `mailto:${site.contactEmail}?subject=${encodeURIComponent(subject)}`;
+const reasons = [
+  { title: 'Help with the app', body: 'Tell us what you were doing and what you saw. The product name helps if it is about a scan.', subject: 'Help with Sopiva' },
+  { title: 'A wrong number', body: 'Send the product name and the number printed on the label, so we can check it.', subject: 'Correction: food data' },
+  { title: 'A mistake in the library', body: 'Send the page and what is wrong. A source helps us fix it faster.', subject: 'Correction: library' },
+  { title: 'Your privacy', body: 'Ask for a copy of what we hold, or ask us to correct or delete it.', subject: 'Privacy request' },
+  { title: 'Press', body: 'Logos, colours and a short description are in the press kit. Write to us for anything else.', subject: 'Press' },
+];
+---
+
+<PageLayout
+  title="Contact and support"
+  description="How to reach the Sopiva team: email, phone and postal address, plus how to cancel a subscription, ask Apple for a refund, or delete your data."
+  eyebrow="Contact"
+  heading="Write to us"
+  lede="One address reaches the whole team. We aim to reply within two business days."
+>
+  <Fragment slot="actions">
+    <a class="btn btn-primary contact-mail" href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>
+  </Fragment>
+  <Fragment slot="art">
+    <div data-rise><Illustration name="label-card" size="min(100%, 220px)" /></div>
+  </Fragment>
+
+  <section class="band section" aria-labelledby="reasons-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="reasons-h">What are you writing about?</h2>
+        <p class="muted">Each link opens a new email with the subject filled in.</p>
+      </div>
+      <ul class="card-grid">
+        {
+          reasons.map((r) => (
+            <li>
+              <h3>{r.title}</h3>
+              <p>{r.body}</p>
+              <p><a class="contact-link" href={mail(r.subject)}>Email us about this</a></p>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="contact-note">
+        <p>
+          <strong>We cannot give medical advice by email.</strong> For questions about your targets, your medicines or
+          your blood sugar, please talk to your care team. In an emergency, call 911.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="self-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="self-h">Things you can do yourself</h2>
+      </div>
+      <ul class="card-grid">
+        <li>
+          <h3>Cancel Sopiva Plus</h3>
+          <p>
+            Open the Settings app on your iPhone, tap your name, then Subscriptions. Choose Sopiva and tap Cancel
+            Subscription. Cancel at least 24 hours before the renewal date.
+          </p>
+          <p>Deleting the app does not cancel a subscription.</p>
+        </li>
+        <li>
+          <h3>Ask for a refund</h3>
+          <p>
+            Apple takes the payment, so Apple handles refunds. Ask at{' '}
+            <a href="https://reportaproblem.apple.com/" rel="noopener">reportaproblem.apple.com</a>. If the app is not
+            working, write to us first and we will try to fix it.
+          </p>
+        </li>
+        <li>
+          <h3>Export or delete your data</h3>
+          <p>
+            In the app, “Export my data” saves a file you keep. “Delete everything” wipes the data on your phone and
+            asks our server to delete any label photos sent from it. The <a href="/privacy/#rights">privacy policy</a>{' '}
+            has the details.
+          </p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="band section sec-tight" aria-labelledby="company-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="company-h">The company behind Sopiva</h2>
+      </div>
+      <dl class="contact-facts">
+        <div>
+          <dt>Publisher</dt>
+          <dd><a href={c.url} rel="noopener">{c.name}</a></dd>
+        </div>
+        <div>
+          <dt>Email</dt>
+          <dd><a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a></dd>
+        </div>
+        <div>
+          <dt>Phone</dt>
+          <dd><a href={c.phoneHref}>{c.phone}</a></dd>
+        </div>
+        <div>
+          <dt>Registered office</dt>
+          <dd>{c.address}</dd>
+        </div>
+        <div>
+          <dt>Hours</dt>
+          <dd>Monday to Friday, 10:00 to 18:00 India time (UTC+5:30)</dd>
+        </div>
+      </dl>
+      <p class="small muted contact-pub"><a href="/press/">Press kit</a> · <a href="/faq/">Questions and answers</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></p>
+    </div>
+  </section>
+</PageLayout>
+
+<style>
+  .contact-mail {
+    word-break: break-word;
+  }
+  .contact-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+  }
+  .contact-note {
+    margin-top: var(--space-8);
+    background: var(--sun-tint);
+    border-radius: var(--radius-lg);
+    padding: var(--space-5);
+    max-width: 46rem;
+  }
+  .contact-facts {
+    margin: 0;
+    max-width: 44rem;
+    background: var(--cream);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: var(--space-2) var(--space-5);
+  }
+  .contact-facts > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--line);
+  }
+  .contact-facts > div:last-child {
+    border-bottom: 0;
+  }
+  .contact-facts dt {
+    font: 600 var(--text-small) / 1.3 var(--font-display);
+    color: var(--ink-2);
+  }
+  .contact-facts dd {
+    margin: 0;
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .contact-facts a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .contact-pub {
+    margin-top: var(--space-5);
+  }
+  .contact-pub a {
+    display: inline-block;
+    padding-block: 12px;
+  }
+  @media (min-width: 640px) {
+    .contact-facts > div {
+      grid-template-columns: 180px minmax(0, 1fr);
+      align-items: center;
+    }
+  }
+</style>

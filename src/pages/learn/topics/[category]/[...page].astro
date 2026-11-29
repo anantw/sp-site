@@ -1,0 +1,58 @@
+---
+import type { GetStaticPaths, Page } from 'astro';
+import LibraryLayout from '@/layouts/LibraryLayout.astro';
+import PieceList from '@/components/library/PieceList.astro';
+import Pager from '@/components/library/Pager.astro';
+import CoverArt from '@/components/illustrations/CoverArt.astro';
+import { categories, type Category } from '@/config/categories';
+import { getLibrary, isReadable, type Piece } from '@/lib/library';
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const all = (await getLibrary()).filter(isReadable);
+  return categories.flatMap((category) => {
+    const pieces = all.filter((p) => p.data.category === category.id);
+    // Topics with nothing published yet get no page, so there are no empty pages for search engines.
+    return pieces.length ? paginate(pieces, { params: { category: category.id }, props: { category }, pageSize: 12 }) : [];
+  });
+}) satisfies GetStaticPaths;
+const { page, category } = Astro.props as { page: Page<Piece>; category: Category };
+---
+
+<LibraryLayout
+  title={page.currentPage > 1 ? `${category.title}, page ${page.currentPage}` : category.title}
+  description={`Guides, recipes and cheat sheets on ${category.title.toLowerCase()} from the Sopiva library, each with its sources.`}
+  crumbs={[{ label: 'Library', href: '/learn/' }, { label: category.title }]}
+>
+  <header class="topic-head">
+    <div>
+      <p class="eyebrow">Topic</p>
+      <h1>{category.title}</h1>
+      <p class="muted tnum">{page.total} {page.total === 1 ? 'piece' : 'pieces'}</p>
+    </div>
+    <CoverArt category={category.id} seed={`topic-${category.id}`} />
+  </header>
+  <PieceList pieces={page.data} level={2} />
+  <Pager page={page} />
+</LibraryLayout>
+
+<style>
+  .topic-head {
+    display: grid;
+    gap: var(--space-5);
+    align-items: center;
+    padding-block: var(--space-4) var(--space-8);
+  }
+  .topic-head > div {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .topic-head :global(.cover-art) {
+    border: 1px solid var(--line);
+    max-width: 420px;
+  }
+  @media (min-width: 760px) {
+    .topic-head {
+      grid-template-columns: minmax(0, 1fr) 420px;
+    }
+  }
+</style>

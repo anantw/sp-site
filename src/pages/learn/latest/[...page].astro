@@ -1,0 +1,26 @@
+---
+import type { GetStaticPaths, Page } from 'astro';
+import LibraryLayout from '@/layouts/LibraryLayout.astro';
+import PieceList from '@/components/library/PieceList.astro';
+import Pager from '@/components/library/Pager.astro';
+import { getLibrary, isReadable, type Piece } from '@/lib/library';
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const all = (await getLibrary()).filter(isReadable);
+  return paginate(all, { pageSize: 12 });
+}) satisfies GetStaticPaths;
+const { page } = Astro.props as { page: Page<Piece> };
+---
+
+<LibraryLayout
+  title={page.currentPage > 1 ? `Everything in the library, page ${page.currentPage}` : 'Everything in the library'}
+  description="Every guide, recipe and cheat sheet in the Sopiva library, newest first."
+  crumbs={[{ label: 'Library', href: '/learn/' }, { label: 'Everything' }]}
+  noindex={page.total === 0}
+>
+  <header style="padding-block: var(--space-4) var(--space-8)">
+    <h1>Everything, newest first</h1>
+  </header>
+  <PieceList pieces={page.data} level={2} />
+  <Pager page={page} />
+</LibraryLayout>

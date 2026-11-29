@@ -1,0 +1,347 @@
+---
+/**
+ * The scroll-driven scan scene.
+ *
+ * As the reader scrolls: the sample box slides under the phone, the scan line passes over
+ * the barcode, the result sheet slides up, and the portion ticks from 1 cup to ½ cup while
+ * the target % drops into the fitting range.
+ *
+ * Without script, or with reduced motion, the section is an ordinary block that shows the
+ * end state and all three steps. Scrolling is never hijacked: the stage is held with
+ * CSS `position: sticky` and the timeline simply follows the scroll position.
+ */
+import PhoneFrame from '@/components/app/PhoneFrame.astro';
+import ResultScreen from '@/components/app/ResultScreen.astro';
+import ScannerScreen from '@/components/app/ScannerScreen.astro';
+import SampleBox from '@/components/illustrations/SampleBox.astro';
+import { sampleFood as f } from '@/data/sample-food';
+
+const target = f.defaultTarget;
+const one = f.portions[2];
+const half = f.portions[1];
+const label = `Sopiva scanning the sample box, then showing its result. One cup has ${one.net} grams of net carbs, ${one.net - target} grams over a ${target} gram ${f.occasion} target. Half a cup has ${half.net} grams and fits, leaving ${target - half.net} grams for the rest of ${f.occasion}.`;
+const steps = [
+  { title: 'Scan the barcode', body: 'Point your phone at any packaged food. No typing.' },
+  { title: 'See how it fits you', body: `1 cup of this cereal has ${one.net} g of net carbs. That is ${one.net - target} g over a ${target} g ${f.occasion} target.` },
+  { title: 'Pick your portion', body: `Tap ½ cup. Now it fits, with ${target - half.net} g left for the rest of ${f.occasion}.` },
+];
+---
+
+<section class="scan" id="scan" data-scan-scene data-step="2" aria-labelledby="scan-h">
+  <div class="scan-sticky">
+    <div class="wrap scan-grid">
+      <div class="scan-copy">
+        <p class="eyebrow">See it work</p>
+        <h2 id="scan-h">A portion that fits is one scan away</h2>
+        <ol class="scan-steps">
+          {
+            steps.map((s, n) => (
+              <li data-n={n}>
+                <span class="scan-num" aria-hidden="true">{n + 1}</span>
+                <div>
+                  <h3>{s.title}</h3>
+                  <p>{s.body}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="small hint scan-note">{f.name} is a sample food, not a real product.</p>
+      </div>
+
+      <div class="scan-stage">
+        <div class="scan-box" data-scan="box"><SampleBox name={f.name} /></div>
+        <PhoneFrame label={label}>
+          <div class="scan-screens">
+            <div class="scan-layer"><ScannerScreen /></div>
+            <div class="scan-layer" data-scan="result">
+              <ResultScreen
+                grade="fair"
+                product={f.name}
+                meta={`Sample food · ${f.pack} · 1 serving is ${f.serving}`}
+                portions={f.portions}
+                target={target}
+                occasion={f.occasion}
+                selected={1}
+                from={2}
+                glycemicLoad="Medium"
+              />
+            </div>
+          </div>
+        </PhoneFrame>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+  let mm: gsap.MatchMedia | undefined;
+
+  function setUpScanScene() {
+    const root = document.querySelector<HTMLElement>('[data-scan-scene]');
+    if (!root) return;
+    const one = <T extends Element>(sel: string) => root.querySelector<T>(sel);
+    const rs = one<HTMLElement>('.rs');
+    const result = one<HTMLElement>('[data-scan="result"]');
+    const box = one<HTMLElement>('[data-scan="box"]');
+    const feed = one<HTMLElement>('[data-scan="feed"]');
+    const line = one<HTMLElement>('[data-scan="line"]');
+    const gauge = one<HTMLElement>('[data-rs="gauge"]');
+    const netEl = one<HTMLElement>('[data-rs="net"]');
+    const pctEl = one<HTMLElement>('[data-rs="pct"]');
+    if (!rs || !result || !box || !feed || !line || !gauge || !netEl || !pctEl) return;
+
+    const target = Number(rs.dataset.target);
+    const endNet = Number(rs.dataset.net);
+    const startNet = Number(rs.dataset.fromNet);
+    const endSel = rs.dataset.finalSel!;
+    const startSel = rs.dataset.fromSel!;
+    const half = (net: number) => `${Math.min(100, (net / target) * 100) / 2}%`;
+    const TICK = 0.72; // where the portion changes from 1 cup to ½ cup
+
+    const paint = (net: number) => {
+      netEl.textContent = String(Math.round(net));
+      pctEl.textContent = String(Math.round((net / target) * 100));
+    };
+    const showState = (progress: number) => {
+      const fits = progress >= TICK;
+      root.dataset.step = progress < 0.42 ? '0' : fits ? '2' : '1';
+      rs.dataset.state = fits ? 'fit' : 'over';
+      rs.dataset.sel = fits ? endSel : startSel;
+    };
+
+    mm = gsap.matchMedia();
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      root.classList.add('is-live');
+      const count = { net: startNet };
+      showState(0);
+      paint(startNet);
+
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: {
+          trigger: root,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 0.4,
+          onUpdate: (self) => showState(self.progress),
+        },
+      });
+      tl.fromTo(box, { xPercent: -170, rotate: -16 }, { xPercent: 0, rotate: -7, duration: 0.2, ease: 'power2.out' }, 0)
+        .fromTo(feed, { xPercent: -104 }, { xPercent: 0, duration: 0.2, ease: 'power2.out' }, 0)
+        .fromTo(line, { top: '14%' }, { top: '84%', duration: 0.18, ease: 'power1.inOut' }, 0.22)
+        .fromTo(result, { yPercent: 100 }, { yPercent: 0, duration: 0.18, ease: 'power2.out' }, 0.42)
+        .fromTo(gauge, { '--pct': half(startNet) }, { '--pct': half(endNet), duration: 0.16, ease: 'power1.out' }, TICK)
+        .fromTo(count, { net: startNet }, { net: endNet, duration: 0.16, ease: 'power1.out', onUpdate: () => paint(count.net) }, TICK)
+        .to({}, { duration: 0.1 }, 0.9);
+
+      return () => {
+        // Back to the complete, still picture.
+        root.classList.remove('is-live');
+        root.dataset.step = '2';
+        rs.dataset.state = 'fit';
+        rs.dataset.sel = endSel;
+        paint(endNet);
+      };
+    });
+  }
+
+  document.addEventListener('astro:page-load', setUpScanScene);
+  document.addEventListener('astro:before-swap', () => {
+    mm?.revert();
+    mm = undefined;
+  });
+</script>
+
+<style>
+  .scan {
+    background: var(--card);
+    border-block: 1px solid var(--line);
+  }
+  .scan-sticky {
+    padding-block: var(--section);
+    overflow: hidden;
+  }
+  .scan-grid {
+    display: grid;
+    gap: var(--space-8);
+    align-items: center;
+  }
+  .scan-copy {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .scan-steps {
+    list-style: none;
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-5);
+  }
+  .scan-steps li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: start;
+  }
+  .scan-num {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--forest);
+    color: var(--cream);
+    border: 2px solid var(--forest);
+    font: 600 1.0625rem/1 var(--font-display);
+    display: grid;
+    place-items: center;
+    transition:
+      background-color var(--dur-2) ease,
+      color var(--dur-2) ease;
+  }
+  .scan-steps h3 {
+    font-size: var(--text-h4);
+    line-height: 1.3;
+    transition: color var(--dur-2) ease;
+  }
+  .scan-steps p {
+    color: var(--ink-2);
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    max-width: 36ch;
+  }
+
+  /* The stage: the sample box sits behind the phone's lower left corner. */
+  .scan-stage {
+    --n: 212;
+    position: relative;
+    width: calc(var(--n) * 1.5px);
+    margin-inline: auto;
+    display: flex;
+    justify-content: flex-end;
+  }
+  .scan-stage :global(.phone) {
+    --pwn: var(--n);
+    z-index: 1;
+  }
+  .scan-box {
+    position: absolute;
+    left: 0;
+    bottom: 5%;
+    width: calc(var(--n) * 0.74px);
+    transform: rotate(-7deg);
+    transform-origin: 50% 100%;
+  }
+  .scan-screens {
+    position: relative;
+    width: 390px;
+    height: 844px;
+    overflow: hidden;
+  }
+  .scan-layer {
+    position: absolute;
+    inset: 0;
+  }
+
+  @media (min-width: 860px) {
+    /* Stage on the left, so the box slides in from the edge of the screen and never crosses the words. */
+    .scan-grid {
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: clamp(48px, 8vw, 120px);
+    }
+    .scan-stage {
+      --n: 290;
+      order: -1;
+      margin-inline: 0;
+    }
+  }
+
+  /* Live mode: switched on by the script when motion is allowed. */
+  .scan.is-live {
+    height: 340vh;
+  }
+  .scan.is-live .scan-sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    padding-block: var(--space-5);
+    display: grid;
+    align-items: center;
+  }
+  .scan.is-live .scan-num {
+    background: transparent;
+    color: var(--forest);
+  }
+  .scan.is-live .scan-steps h3 {
+    color: var(--ink-2);
+  }
+  .scan.is-live[data-step='0'] li[data-n='0'] .scan-num,
+  .scan.is-live[data-step='1'] li[data-n='1'] .scan-num,
+  .scan.is-live[data-step='2'] li[data-n='2'] .scan-num {
+    background: var(--forest);
+    color: var(--cream);
+  }
+  .scan.is-live[data-step='0'] li[data-n='0'] h3,
+  .scan.is-live[data-step='1'] li[data-n='1'] h3,
+  .scan.is-live[data-step='2'] li[data-n='2'] h3 {
+    color: var(--forest);
+  }
+  @media (min-width: 860px) and (max-height: 780px) {
+    .scan.is-live .scan-stage {
+      --n: 250;
+    }
+  }
+  @media (min-width: 860px) and (max-height: 660px) {
+    .scan.is-live .scan-stage {
+      --n: 210;
+    }
+  }
+  @media (max-width: 859px) {
+    /* On a phone the stage and one step share the screen; the other steps wait their turn. */
+    .scan.is-live .scan-grid {
+      gap: var(--space-4);
+    }
+    .scan.is-live .scan-copy {
+      gap: var(--space-2);
+    }
+    .scan.is-live .eyebrow,
+    .scan.is-live .scan-note {
+      display: none;
+    }
+    .scan.is-live h2 {
+      font-size: 1.5rem;
+    }
+    .scan.is-live .scan-steps {
+      margin: 0;
+      min-height: 7.2rem;
+    }
+    .scan.is-live .scan-steps li {
+      display: none;
+    }
+    .scan.is-live[data-step='0'] li[data-n='0'],
+    .scan.is-live[data-step='1'] li[data-n='1'],
+    .scan.is-live[data-step='2'] li[data-n='2'] {
+      display: grid;
+    }
+    .scan.is-live .scan-steps p {
+      font-size: 1rem;
+    }
+    .scan.is-live .scan-stage {
+      --n: 196;
+    }
+  }
+  @media (max-width: 859px) and (min-height: 780px) {
+    .scan.is-live .scan-stage {
+      --n: 224;
+    }
+  }
+  @media (max-width: 859px) and (max-height: 640px) {
+    .scan.is-live .scan-stage {
+      --n: 164;
+    }
+  }
+</style>

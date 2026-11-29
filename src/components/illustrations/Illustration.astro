@@ -1,0 +1,50 @@
+---
+/**
+ * One piece from the illustration kit, with or without its backdrop
+ * (soft disc, dotted ring, floating leaves and the one sun dot).
+ *
+ *   <Illustration name="bag" icon="snacks" />
+ *   <Illustration name="cup" label="½" fill={0.5} backdrop={false} size={120} />
+ */
+import { scene, LIGHT, DARK, type PieceName, type IconName } from './kit';
+
+interface Props {
+  name: PieceName;
+  icon?: IconName;
+  label?: string;
+  fill?: number;
+  size?: number | string;
+  tone?: 'light' | 'dark';
+  backdrop?: boolean;
+  /** Float the leaves and move the scan line. Stops under reduced motion. */
+  animate?: boolean;
+  /** Leave out the sun dot when the view already has its one accent. */
+  sun?: boolean;
+  /** Give alt text when the drawing carries meaning. Leave empty for decoration. */
+  alt?: string;
+  class?: string;
+}
+const { name, icon, label, fill, size = 200, tone = 'light', backdrop = true, animate = false, sun = true, alt = '', class: cls } = Astro.props;
+const markup = scene(name, tone === 'dark' ? DARK : LIGHT, { icon, label, fill, backdrop, animate, sun });
+const dim = typeof size === 'number' ? `${size}` : undefined;
+---
+
+<svg
+  class:list={['illo', cls]}
+  width={dim}
+  height={dim}
+  style={typeof size === 'string' ? `width:${size};height:auto` : undefined}
+  viewBox={backdrop ? '0 0 200 200' : '26 20 148 152'}
+  role={alt ? 'img' : undefined}
+  aria-label={alt || undefined}
+  aria-hidden={alt ? undefined : 'true'}
+  focusable="false"
+  set:html={markup}
+/>
+
+<style>
+  .illo {
+    overflow: visible;
+    flex-shrink: 0;
+  }
+</style>

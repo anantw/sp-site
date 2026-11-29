@@ -1,0 +1,150 @@
+---
+/** A learning path: an ordered list of short reads. Progress is kept on the reader's own device. */
+import { render } from 'astro:content';
+import LibraryLayout from '@/layouts/LibraryLayout.astro';
+import CategoryIcon from '@/components/illustrations/CategoryIcon.astro';
+import { mdxComponents } from '@/components/mdx';
+import { getLibrary, urlFor, readingMinutes, TYPE_LABEL, type Piece } from '@/lib/library';
+
+export async function getStaticPaths() {
+  const all = await getLibrary();
+  return all.filter((p) => p.data.type === 'path').map((piece) => ({ params: { path: piece.id }, props: { piece, all } }));
+}
+const { piece, all } = Astro.props as { piece: Piece; all: Piece[] };
+const d = piece.data;
+if (d.type !== 'path') throw new Error('not a learning path');
+const { Content } = await render(piece);
+// Steps that are not published yet (still drafts) are left out of the public path.
+const steps = d.steps.map((id) => all.find((p) => p.id === id)).filter((p): p is Piece => Boolean(p));
+const total = steps.reduce((n, s) => n + readingMinutes(s.body), 0);
+---
+
+<LibraryLayout
+  title={d.title}
+  description={d.description}
+  crumbs={[{ label: 'Library', href: '/learn/' }, { label: d.title }]}
+  noindex={d.noindex}
+  draft={d.draft}
+  image={`/og/${piece.id}.png`}
+  searchable
+>
+  <article class="lpath">
+    <header>
+      <p class="eyebrow">Learning path</p>
+      <h1>{d.title}</h1>
+      <p class="lede">{d.summary}</p>
+      <p class="muted tnum">{steps.length} short reads · about {total} minutes in all</p>
+      <p class="lpath-progress" data-path-progress hidden><span data-path-count></span></p>
+    </header>
+    <div class="prose"><Content components={mdxComponents} /></div>
+    <ol class="lpath-steps" data-path-steps>
+      {
+        steps.map((s, n) => (
+          <li data-step-id={s.id}>
+            <span class="lpath-num" aria-hidden="true">
+              <span class="lpath-n">{n + 1}</span>
+              <span class="lpath-check"><CategoryIcon name="check" size={20} stroke={2.8} /></span>
+            </span>
+            <div>
+              <a href={urlFor(s)}>{s.data.title}</a>
+              <p class="small muted">
+                {TYPE_LABEL[s.data.type]} · {readingMinutes(s.body)} min<span class="lpath-read" hidden> · Read</span>
+              </p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="small hint">Your progress is kept on this device only.</p>
+  </article>
+
+  <script>
+    function setUpPath() {
+      const list = document.querySelector<HTMLElement>('[data-path-steps]');
+      if (!list) return;
+      let read: string[] = [];
+      try {
+        read = JSON.parse(localStorage.getItem('sopiva:read') ?? '[]');
+      } catch {
+        return;
+      }
+      const items = [...list.querySelectorAll<HTMLElement>('[data-step-id]')];
+      let done = 0;
+      for (const li of items) {
+        if (!read.includes(li.dataset.stepId!)) continue;
+        done += 1;
+        li.classList.add('is-read');
+        li.querySelector<HTMLElement>('.lpath-read')!.hidden = false;
+      }
+      const progress = document.querySelector<HTMLElement>('[data-path-progress]');
+      if (progress && done > 0) {
+        progress.hidden = false;
+        progress.querySelector('[data-path-count]')!.textContent = `You have read ${done} of ${items.length}.`;
+      }
+    }
+    document.addEventListener('astro:page-load', setUpPath);
+  </script>
+</LibraryLayout>
+
+<style>
+  .lpath {
+    max-width: 760px;
+    display: grid;
+    gap: var(--space-6);
+  }
+  .lpath header {
+    display: grid;
+    gap: var(--space-3);
+    padding-top: var(--space-4);
+  }
+  .lpath-progress {
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--forest-tint);
+    color: var(--forest);
+    font-weight: 600;
+  }
+  .lpath-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-3);
+  }
+  .lpath-steps li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: center;
+    padding: var(--space-4) var(--space-5);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+  }
+  .lpath-num {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2px solid var(--forest);
+    color: var(--forest);
+    font: 600 1.0625rem/1 var(--font-display);
+    display: grid;
+    place-items: center;
+  }
+  .lpath-check {
+    display: none;
+  }
+  .lpath-steps :global(li.is-read) .lpath-num {
+    background: var(--forest);
+    color: var(--cream);
+  }
+  .lpath-steps :global(li.is-read) .lpath-n {
+    display: none;
+  }
+  .lpath-steps :global(li.is-read) .lpath-check {
+    display: block;
+  }
+  .lpath-steps a {
+    font: 600 var(--text-h4) / 1.3 var(--font-display);
+  }
+</style>

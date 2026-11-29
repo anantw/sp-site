@@ -1,0 +1,215 @@
+---
+/** Pricing: Free beside Plus, the 7-day history rule in plain words, and common questions. */
+import PageLayout from '@/layouts/PageLayout.astro';
+import CategoryIcon from '@/components/illustrations/CategoryIcon.astro';
+import AppStoreButton from '@/components/brand/AppStoreButton.astro';
+import FAQ from '@/components/mdx/FAQ.astro';
+import { plus, featureStatus } from '@/lib/features';
+const trees = featureStatus('real-trees');
+import { faqGroup } from '@/data/faq';
+import { site } from '@/config/site';
+
+/**
+ * What each plan includes. "Limited" is used where the free allowance is a number set in the app.
+ * TODO(owner): if you want the exact free limits shown (label snaps a day, saved products), put them here.
+ */
+const rows: { what: string; free: string; plus: string }[] = [
+  { what: 'Scan barcodes', free: 'Included', plus: 'Included' },
+  { what: 'A result for you, with the reasons', free: 'Included', plus: 'Included' },
+  { what: 'Portion guide in cups', free: 'Included', plus: 'Included' },
+  { what: 'Glycemic load tier and label check', free: 'Included', plus: 'Included' },
+  { what: 'See alternatives', free: 'Included', plus: 'Included' },
+  { what: 'Profiles for 2 people', free: 'Included', plus: 'Included' },
+  { what: 'Export your data', free: 'Included', plus: 'Included' },
+  { what: 'Label snaps and saved products', free: 'Limited', plus: 'Unlimited' },
+  { what: 'History', free: 'Today plus the last 7 days', plus: 'Full history' },
+  { what: 'Weekly report', free: 'The first one', plus: 'Every week' },
+  { what: 'PDF export', free: 'Not included', plus: 'Included' },
+  // Real trees follow the feature's status in features.json.
+  ...(trees === 'hidden' ? [] : [{ what: 'Real trees through Ecologi', free: 'Not included', plus: trees === 'coming' ? 'Up to 4 a year (coming soon)' : 'Up to 4 a year' }]),
+];
+
+const jsonLd: Record<string, unknown>[] = [];
+// The app is described to search engines only once it can actually be downloaded.
+if (site.appStoreLive) {
+  jsonLd.push({
+    '@context': 'https://schema.org',
+    '@type': 'MobileApplication',
+    name: site.appStoreName,
+    operatingSystem: 'iOS',
+    applicationCategory: 'HealthApplication',
+    installUrl: site.appStoreUrl,
+    offers: [
+      { '@type': 'Offer', name: 'Free', price: '0', priceCurrency: 'USD' },
+      { '@type': 'Offer', name: 'Sopiva Plus, yearly', price: '29.99', priceCurrency: 'USD' },
+      { '@type': 'Offer', name: 'Sopiva Plus, monthly', price: '4.99', priceCurrency: 'USD' },
+    ],
+  });
+}
+const faq = faqGroup('pricing');
+---
+
+<PageLayout
+  title="Pricing"
+  description="Sopiva is free to download and scan. Sopiva Plus is $29.99 a year with a 7-day free trial, or $4.99 a month. See what each plan includes."
+  eyebrow="Pricing"
+  heading="Free to scan. Plus when you want more."
+  lede="Scanning is free and stays free. Plus adds the weekly report, PDF export, unlimited label snaps and saves, and your full history."
+  jsonLd={jsonLd}
+>
+  <section class="section sec-tight" aria-labelledby="plans-h">
+    <div class="wrap">
+      <h2 id="plans-h" class="visually-hidden">Plans</h2>
+      <div class="plans">
+        <div class="plan">
+          <h3>Free</h3>
+          <p class="plan-price">$0</p>
+          <p class="muted">Download and scan as much as you like.</p>
+          <ul class="checks">
+            {plus.freeRules.map((r) => <li><CategoryIcon name="check" size={20} stroke={2.6} /> <span>{r}</span></li>)}
+          </ul>
+        </div>
+        <div class="plan is-plus">
+          <h3>Sopiva Plus</h3>
+          <p class="plan-price tnum">{plus.yearly}</p>
+          <p>{plus.yearlyNote}. Or {plus.monthly}.</p>
+          <ul class="checks">
+            {plus.adds.map((r) => <li><CategoryIcon name="check" size={20} stroke={2.6} /> <span>{r}</span></li>)}
+          </ul>
+        </div>
+      </div>
+      <p class="small muted plans-note">Prices are in US dollars. Plus is a subscription through Apple, and you can cancel at any time.</p>
+      <div class="plans-cta"><AppStoreButton /></div>
+    </div>
+  </section>
+
+  <section class="band section" aria-labelledby="compare-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="compare-h">What each plan includes</h2>
+      </div>
+      <div class="table-wrap compare">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Feature</th>
+              <th scope="col">Free</th>
+              <th scope="col">Plus</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              rows.map((r) => (
+                <tr>
+                  <th scope="row">{r.what}</th>
+                  <td>{r.free}</td>
+                  <td>{r.plus}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section sec-tight" aria-labelledby="history-h">
+    <div class="wrap">
+      <div class="history">
+        <h2 id="history-h">The 7-day history rule, plainly</h2>
+        <p>
+          On the free plan you can look back over today plus the last 7 days. Anything older is kept, not deleted. You
+          simply can’t open it until you upgrade, and then it all comes back.
+        </p>
+        <p>
+          You never have to pay to get your own data out. Exporting is free on every plan, and your first weekly report
+          is free too.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band section" aria-label="Pricing questions">
+    <div class="wrap measure">
+      <FAQ items={faq.items} title="Questions about price" />
+      <p class="faq-more"><a href="/faq/">See all questions</a></p>
+    </div>
+  </section>
+</PageLayout>
+
+<style>
+  .plans {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  }
+  .plan {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-xl);
+    padding: clamp(20px, 4vw, 36px);
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+  }
+  .plan.is-plus {
+    background: var(--forest-tint);
+    border: 2px solid var(--forest-mid);
+  }
+  .plan-price {
+    font: 600 clamp(2rem, 1.6rem + 1.6vw, 2.75rem) / 1.1 var(--font-display);
+    color: var(--forest);
+  }
+  .plan .checks {
+    margin-top: var(--space-3);
+  }
+  .plans-note {
+    margin-top: var(--space-4);
+  }
+  .plans-cta {
+    margin-top: var(--space-5);
+  }
+  .compare :global(table) {
+    min-width: 0;
+    width: 100%;
+    table-layout: fixed;
+  }
+  .compare :global(th:first-child) {
+    width: 36%;
+  }
+  .compare :global(th),
+  .compare :global(td) {
+    overflow-wrap: break-word;
+  }
+  .compare td {
+    color: var(--ink);
+  }
+  @media (max-width: 480px) {
+    .compare :global(th),
+    .compare :global(td) {
+      padding-inline: 8px;
+      font-size: 1rem;
+    }
+  }
+  .history {
+    background: var(--sun-tint);
+    border-radius: var(--radius-xl);
+    padding: clamp(24px, 5vw, 48px);
+    display: grid;
+    gap: var(--space-4);
+  }
+  .history p {
+    max-width: var(--measure);
+    color: var(--ink);
+  }
+  .band :global(.faq) {
+    margin-top: 0;
+  }
+  .band :global(.faq dl > div) {
+    background: var(--cream);
+  }
+  .faq-more {
+    margin-top: var(--space-5);
+    font-weight: 600;
+  }
+</style>

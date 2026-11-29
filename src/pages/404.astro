@@ -1,0 +1,99 @@
+---
+/** Page not found: an empty plate, a search box and the main ways back in. */
+import '@/styles/pages.css';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Illustration from '@/components/illustrations/Illustration.astro';
+import { mainNav } from '@/config/nav';
+---
+
+<BaseLayout title="Page not found" description="This page could not be found. Search Sopiva or go back to the home page." noindex>
+  <section class="wrap nf">
+    <div class="nf-art"><Illustration name="plate" size="min(100%, 260px)" animate /></div>
+    <div class="nf-copy">
+      <p class="eyebrow">Error 404</p>
+      <h1>This plate is empty</h1>
+      <p class="lede">The page you were looking for is not here. It may have moved, or the address may have a typo.</p>
+      <form class="nf-search" action="/search/" method="get" role="search">
+        <label for="nf-q">Search Sopiva</label>
+        <div class="nf-row">
+          <input id="nf-q" type="search" name="q" autocomplete="off" placeholder="Try “net carbs”" required />
+          <button class="btn btn-primary" type="submit">Search</button>
+        </div>
+      </form>
+      <ul class="nf-links">
+        <li><a href="/">Home</a></li>
+        {mainNav.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf {
+    padding-block: clamp(32px, 7vw, 88px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
+    align-items: center;
+  }
+  .nf-art {
+    display: grid;
+    place-items: center;
+  }
+  .nf-copy {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    justify-items: start;
+  }
+  .nf-search {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+    width: 100%;
+    max-width: 520px;
+    margin-top: var(--space-2);
+  }
+  .nf-search label {
+    font-weight: 600;
+    font-size: 1rem;
+  }
+  .nf-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+  .nf-row input {
+    flex: 1 1 150px;
+    min-width: 0;
+    min-height: 52px;
+    padding: 0 16px;
+    border-radius: var(--radius-md);
+    border: 2px solid var(--ink-3);
+    background: var(--card);
+    color: var(--ink);
+    font: inherit;
+  }
+  .nf-row input::placeholder {
+    color: var(--ink-3);
+  }
+  .nf-links {
+    list-style: none;
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-5);
+  }
+  .nf-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+  }
+  @media (min-width: 820px) {
+    .nf {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    }
+  }
+</style>

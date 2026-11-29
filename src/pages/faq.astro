@@ -1,0 +1,75 @@
+---
+/** All questions, grouped. The answers live in src/data/faq.ts. */
+import PageLayout from '@/layouts/PageLayout.astro';
+import FAQ from '@/components/mdx/FAQ.astro';
+import CtaBand from '@/components/site/CtaBand.astro';
+import { faqGroups } from '@/data/faq';
+import { site } from '@/config/site';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqGroups.flatMap((g) => g.items).map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+---
+
+<PageLayout
+  title="Questions and answers"
+  description="Answers about Sopiva: who it is for, how results work, what is free, what Plus costs, how your photos and data are handled, and where the food data comes from."
+  eyebrow="Questions"
+  heading="Questions and answers"
+  lede="Short answers about the app, your results, the price and your privacy."
+  jsonLd={jsonLd}
+>
+  <section class="band section sec-tight" aria-label="Questions">
+    <div class="wrap measure">
+      <nav class="faq-jump" aria-label="Jump to a group">
+        <ul>
+          {faqGroups.map((g) => <li><a class="chip" href={`#${g.id}`}>{g.title}</a></li>)}
+        </ul>
+      </nav>
+      {
+        faqGroups.map((g) => (
+          <div class="faq-group" id={g.id}>
+            <FAQ items={g.items} title={g.title} />
+          </div>
+        ))
+      }
+      <p class="faq-ask">
+        Something we did not cover? Write to <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.
+      </p>
+    </div>
+  </section>
+  <CtaBand link={{ href: '/how-we-rate/', label: 'How a result is worked out' }} />
+</PageLayout>
+
+<style>
+  .faq-jump ul {
+    list-style: none;
+    margin: 0 0 var(--space-6);
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .faq-jump a {
+    text-decoration: none;
+  }
+  .faq-group {
+    scroll-margin-top: var(--space-5);
+  }
+  .faq-group :global(.faq) {
+    margin-top: var(--space-8);
+  }
+  .faq-group:first-of-type :global(.faq) {
+    margin-top: 0;
+  }
+  .faq-group :global(.faq dl > div) {
+    background: var(--cream);
+  }
+  .faq-ask {
+    margin-top: var(--space-8);
+  }
+</style>

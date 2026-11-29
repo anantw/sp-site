@@ -1,0 +1,10 @@
+{
+  "$comment": "Old address on the left, new address on the right. Both start and end with a slash. The site builds a small forwarding page for each one.",
+  "/features/": "/how-it-works/",
+  "/library/": "/learn/",
+  "/blog/": "/learn/",
+  "/glossary/": "/learn/glossary/",
+  "/disclaimer/": "/medical-disclaimer/",
+  "/support/": "/contact/",
+  "/press-kit/": "/press/"
+}

@@ -1,0 +1,198 @@
+{
+  "$comment": "Flip a feature from \"coming\" to \"live\" here. Pages read this file; no layout code changes are needed. Status: live | coming | hidden.",
+  "features": [
+    {
+      "id": "scan",
+      "status": "live",
+      "group": "core",
+      "icon": "barcode",
+      "title": "Scan a barcode",
+      "body": "Point your phone at any packaged food. You get a result made for you, with a tap to see why."
+    },
+    {
+      "id": "for-you",
+      "status": "live",
+      "group": "core",
+      "icon": "person",
+      "title": "A result “for you”",
+      "body": "Sopiva never grades a product. It shows how a portion fits your own carb target, and tells you the reason."
+    },
+    {
+      "id": "portion",
+      "status": "live",
+      "group": "core",
+      "icon": "cup",
+      "title": "Portions in cups, not grams",
+      "body": "Tap ¼ cup, ½ cup or 1 cup. The chart and your target % update as you tap."
+    },
+    {
+      "id": "gl",
+      "status": "live",
+      "group": "core",
+      "icon": "glycemic",
+      "title": "Glycemic load tier",
+      "body": "An estimated glycemic load, shown as Low, Medium or High."
+    },
+    {
+      "id": "label-check",
+      "status": "live",
+      "group": "core",
+      "icon": "check",
+      "title": "Label check",
+      "body": "A quick read of the label: No flags, 1 flag or 2 flags."
+    },
+    {
+      "id": "alternatives",
+      "status": "live",
+      "group": "core",
+      "icon": "grocery",
+      "title": "See alternatives",
+      "body": "When a food doesn't fit your target, Sopiva shows foods from the same aisle that do."
+    },
+    {
+      "id": "carbs-only",
+      "status": "live",
+      "group": "you",
+      "icon": "type1",
+      "title": "Carbs-only view for type 1",
+      "body": "Just the carbs for each portion. Grades are off by default."
+    },
+    {
+      "id": "excluded-foods",
+      "status": "live",
+      "group": "you",
+      "icon": "close",
+      "title": "Foods you don't eat",
+      "body": "Tell Sopiva once. It lets you know when a product contains one."
+    },
+    {
+      "id": "profiles",
+      "status": "live",
+      "group": "you",
+      "icon": "people",
+      "title": "Profiles for 2 people",
+      "body": "Add someone you shop for. Each person has their own targets."
+    },
+    {
+      "id": "label-snap",
+      "status": "live",
+      "group": "core",
+      "icon": "labels",
+      "title": "Label snap",
+      "body": "No barcode match? Snap the Nutrition Facts label. The numbers are read on your phone, or you can type them in."
+    },
+    {
+      "id": "offline",
+      "status": "live",
+      "group": "core",
+      "icon": "download",
+      "title": "Works offline",
+      "body": "The most-scanned US products come with the app, so a weak signal in the store is fine."
+    },
+    {
+      "id": "log",
+      "status": "live",
+      "group": "track",
+      "icon": "list",
+      "title": "Food log, search and history",
+      "body": "Add what you eat, search foods by name, and look back over the last 7 days."
+    },
+    {
+      "id": "garden",
+      "status": "live",
+      "group": "track",
+      "icon": "plant",
+      "title": "Leaves and a garden",
+      "body": "Earn a leaf each time you check a food. Ten leaves grow a garden tree."
+    },
+    {
+      "id": "care-team",
+      "status": "live",
+      "group": "share",
+      "icon": "labels",
+      "title": "Care-team sheet and export",
+      "body": "A sheet to share with your care team. Exporting your data is always free."
+    },
+    {
+      "id": "recalls",
+      "status": "live",
+      "group": "core",
+      "icon": "bell",
+      "title": "Product recall notices",
+      "body": "If a product you scanned is recalled, Sopiva tells you."
+    },
+    {
+      "id": "privacy",
+      "status": "live",
+      "group": "share",
+      "icon": "lock",
+      "title": "Private by design",
+      "body": "Photos are checked on your phone. A photo that is not food or a label is never uploaded."
+    },
+    {
+      "id": "widget",
+      "status": "live",
+      "group": "polish",
+      "icon": "widget",
+      "title": "Lock Screen widget",
+      "body": "Sopiva on your Lock Screen, one tap away."
+    },
+    {
+      "id": "sound",
+      "status": "live",
+      "group": "polish",
+      "icon": "sound",
+      "title": "A soft sound and tap",
+      "body": "Each result has its own gentle sound and haptic. You can turn them off."
+    },
+    {
+      "id": "kitchen-check",
+      "status": "coming",
+      "group": "core",
+      "icon": "spreads",
+      "title": "Kitchen check and My kitchen",
+      "body": "For foods you keep in jars with no barcode. Find them by name and keep your portions handy."
+    },
+    {
+      "id": "lab-gi",
+      "status": "coming",
+      "group": "core",
+      "icon": "fruit",
+      "title": "Lab-tested GI and GL for whole foods",
+      "body": "Tested values for fruits, vegetables and grains, shown apart from estimates."
+    },
+    {
+      "id": "what-fits",
+      "status": "coming",
+      "group": "you",
+      "icon": "check",
+      "title": "What fits",
+      "body": "A starter list of foods worked out against your own target."
+    },
+    {
+      "id": "real-trees",
+      "status": "coming",
+      "group": "track",
+      "icon": "tree",
+      "title": "Real trees through Ecologi",
+      "body": "On Sopiva Plus, your garden funds real trees, up to four a year. Each has an anonymous code you can check on Ecologi."
+    }
+  ],
+  "plus": {
+    "yearly": "$29.99 a year",
+    "yearlyNote": "7-day free trial, about 58¢ a week",
+    "monthly": "$4.99 a month",
+    "adds": [
+      "Weekly report",
+      "PDF export",
+      "Unlimited label snaps and saves",
+      "Full history"
+    ],
+    "freeRules": [
+      "Free users keep today plus the last 7 days of history.",
+      "Older entries are never deleted. They come back when you upgrade.",
+      "Exporting your data is always free.",
+      "Your first weekly report is free."
+    ]
+  }
+}

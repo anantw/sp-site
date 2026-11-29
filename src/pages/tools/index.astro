@@ -1,0 +1,99 @@
+---
+/** The free tools hub. */
+import PageLayout from '@/layouts/PageLayout.astro';
+import Illustration from '@/components/illustrations/Illustration.astro';
+import CtaBand from '@/components/site/CtaBand.astro';
+import { tools, TOOL_NOTE } from '@/config/tools';
+import { site } from '@/config/site';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Sopiva free tools',
+    itemListElement: tools.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.title, url: new URL(t.href, site.url).href })),
+  },
+];
+---
+
+<PageLayout
+  title="Free carb tools"
+  description="Four free calculators for counting carbs: net carbs, glycemic load, carbs per portion and a Nutrition Facts label decoder. They run in your browser."
+  eyebrow="Free tools"
+  heading="Small tools for counting carbs"
+  lede="Four calculators that do one sum each. No sign-up, and nothing you type leaves your browser."
+  jsonLd={jsonLd}
+>
+  <section class="band section sec-tight" aria-label="Tools">
+    <div class="wrap">
+      <ul class="tools-grid">
+        {
+          tools.map((t, i) => (
+            <li data-rise>
+              <a href={t.href}>
+                <span class="tools-art">
+                  <Illustration name={t.piece} label={t.piece === 'cup' ? '½' : undefined} fill={t.piece === 'cup' ? 0.5 : undefined} size="100%" sun={i === 0} />
+                </span>
+                <span class="tools-copy">
+                  <span class="tools-title">{t.title}</span>
+                  <span class="tools-blurb">{t.blurb}</span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="tools-note">{TOOL_NOTE}</p>
+    </div>
+  </section>
+  <CtaBand heading="Skip the sums" text="Sopiva does this for you when you scan a barcode, and shows the portion that fits your own target." link={{ href: '/how-it-works/', label: 'See how it works' }} />
+</PageLayout>
+
+<style>
+  .tools-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  }
+  .tools-grid a {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: center;
+    height: 100%;
+    padding: var(--space-4);
+    background: var(--cream);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-xl);
+    text-decoration: none;
+    color: var(--ink);
+    transition: border-color var(--dur-1) ease;
+  }
+  .tools-grid a:hover {
+    border-color: var(--forest-mid);
+  }
+  .tools-art {
+    display: block;
+  }
+  .tools-copy {
+    display: grid;
+    gap: var(--space-1);
+  }
+  .tools-title {
+    font: 600 var(--text-h3) / 1.25 var(--font-display);
+    color: var(--forest);
+  }
+  .tools-blurb {
+    color: var(--ink-2);
+    font-size: 1.0625rem;
+    line-height: 1.5;
+  }
+  .tools-note {
+    margin-top: var(--space-6);
+    font: 600 var(--text-h4) / 1.4 var(--font-display);
+    color: var(--forest);
+  }
+</style>

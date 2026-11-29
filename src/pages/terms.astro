@@ -1,0 +1,169 @@
+---
+/**
+ * Terms of use.
+ * Follows the outline and the positions of the company's own terms on infilogicsystems.com
+ * (licence, Apple billing, liability cap, Indian law, courts at Pune), written for Sopiva.
+ */
+import LegalLayout from '@/layouts/LegalLayout.astro';
+import { site } from '@/config/site';
+import { plus, featureStatus } from '@/lib/features';
+
+const c = site.company;
+const trees = featureStatus('real-trees');
+---
+
+<LegalLayout title="Terms of use" description="The terms for using the Sopiva app and getsopiva.com: who can use them, subscriptions through Apple, food data, limits of liability and governing law.">
+  <p class="lede">These terms are the agreement between you and {c.name} for using the Sopiva app and {site.domain}.</p>
+
+  <h2 id="agreement">1. Agreeing to these terms</h2>
+  <p>
+    By using the app or the website you agree to these terms and to our <a href="/privacy/">privacy policy</a>, which
+    is part of them. If you do not agree, please do not use them. “We” means {c.name}, whose registered office is
+    {c.address}.
+  </p>
+
+  <h2 id="who">2. Who can use Sopiva</h2>
+  <p>
+    You must be 18 or older to use the app. Sopiva is made for people in the United States and reads US food labels.
+    If you use it for an organisation, you confirm that you are allowed to accept these terms for it.
+  </p>
+
+  <h2 id="not-medical">3. Not medical advice</h2>
+  <p>
+    Sopiva gives nutrition information, not medical advice. It does not diagnose or treat any condition, and it does
+    not replace your doctor, dietitian or diabetes educator. Never use a number from Sopiva to work out a dose of
+    insulin or any other medicine. The <a href="/medical-disclaimer/">medical disclaimer</a> is part of these terms.
+  </p>
+
+  <h2 id="licence">4. Your licence</h2>
+  <p>
+    We give you a personal, limited licence to use the app on Apple devices that you own or control, as the App Store
+    rules allow, including Family Sharing. We can end this licence if you break these terms. You may not:
+  </p>
+  <ul>
+    <li>copy, sell, rent or sub-license the app,</li>
+    <li>take it apart or try to get at its source code, except where the law allows,</li>
+    <li>get around its limits, or gain access to our systems without permission,</li>
+    <li>use scripts or other automated means to scan products or collect our data,</li>
+    <li>send harmful code, or photos that are unlawful.</li>
+  </ul>
+
+  <h2 id="plus">5. Sopiva Plus, trials and billing</h2>
+  <ul>
+    <li>The app is free to download, and scanning is free.</li>
+    <li>Sopiva Plus costs {plus.yearly}, with a 7-day free trial, or {plus.monthly}. Prices are in US dollars and are shown in the app before you buy.</li>
+    <li>Apple takes the payment through your Apple Account.</li>
+    <li>A subscription renews by itself unless you cancel at least 24 hours before the current period ends.</li>
+    <li>A free trial becomes a paid subscription unless you cancel before it ends.</li>
+    <li>You cancel in the Settings app on your iPhone: tap your name, then Subscriptions. Deleting the app does not cancel a subscription.</li>
+    <li>Refunds are handled by Apple, at <a href="https://reportaproblem.apple.com/" rel="noopener">reportaproblem.apple.com</a>. If the app is not working, please write to us first.</li>
+  </ul>
+  <p>We may change prices or what Plus includes. If a change affects a plan you are paying for, we will give you reasonable notice.</p>
+
+  <h2 id="garden">6. Leaves, garden trees{trees !== 'hidden' && ' and real trees'}</h2>
+  <p>Leaves and garden trees are part of the app. They have no cash value and cannot be bought, sold or passed to anyone else.</p>
+  {
+    trees !== 'hidden' && (
+      <p>
+        {trees === 'coming' ? 'Real trees are planned for an update after launch. When they are available, they ' : 'Real trees '}are funded by us for Sopiva Plus subscribers, up to one in each quarter and up to four in a year, counted from
+        your first payment. None are earned on the free plan or during a free trial. We fund trees through Ecologi and
+        its planting partners. We do not plant them ourselves, and we cannot promise that any one tree is planted or
+        survives. We may change or end the real trees programme, and we will say so in the app if we do.
+      </p>
+    )
+  }
+
+  <h2 id="data">7. Food data and accuracy</h2>
+  <p>
+    Food data comes from USDA FoodData Central, Open Food Facts and labels read by the app. Recipes change, and a
+    database can be out of date or wrong. Glycemic load tiers are estimates. The Nutrition Facts label on the pack in
+    your hand is always the final word. A result in Sopiva is about your own target. It is not a statement about the
+    quality of any product or brand.
+  </p>
+
+  <h2 id="your-content">8. What you send us</h2>
+  <p>
+    You keep the rights to anything you send us, such as a label photo or a report about a result. You give us
+    permission to use it to check and improve the product data in Sopiva. Please send only photos of food and labels.
+  </p>
+
+  <h2 id="ip">9. Our content</h2>
+  <p>
+    We or our licensors own the app, the website, the library, the illustrations and the Sopiva name and logo. You may
+    read, print and share links to the library for your own use. You may not republish it or use it to train or build
+    a competing service without our written permission. If you send us an idea or feedback, we may use it without owing
+    you anything.
+  </p>
+
+  <h2 id="third">10. Other companies’ services</h2>
+  <p>
+    The app and the website link to services run by others, such as Apple and Ecologi. Their own terms apply to them,
+    and we are not responsible for them.
+  </p>
+
+  <h2 id="updates">11. Updates and availability</h2>
+  <p>
+    We may update the app, and some updates may be needed to keep using it. We may change or stop a feature, the app
+    or the website. For an important change to a feature you pay for, we will give reasonable notice.
+  </p>
+
+  <h2 id="disclaimers">12. Disclaimers</h2>
+  <p>
+    The app and the website are provided “as is” and “as available”. As far as the law allows, we give no warranty
+    that they are free of errors, always available, or right for your purpose. Nothing in these terms takes away
+    rights that consumer law gives you and that cannot be removed by agreement.
+  </p>
+
+  <h2 id="liability">13. Limits of liability</h2>
+  <p>
+    As far as the law allows, we are not liable for indirect or consequential loss, or for loss of data or profit.
+    Our total liability to you is limited to the greater of what you paid us for Sopiva in the 12 months before the
+    claim, or US$50.
+  </p>
+  <p>
+    Nothing in these terms limits liability for death or personal injury caused by negligence, for fraud, or for
+    anything else that the law does not allow us to limit.
+  </p>
+
+  <h2 id="indemnity">14. If your use causes a claim</h2>
+  <p>
+    As far as the law allows, you agree to cover our costs if someone brings a claim against us because you broke
+    these terms or misused the app.
+  </p>
+
+  <h2 id="ending">15. Ending these terms</h2>
+  <p>
+    You can stop using Sopiva at any time, and delete your data from inside the app. We may suspend or end your access
+    if you seriously or repeatedly break these terms, or if the law requires it.
+  </p>
+
+  <h2 id="apple">16. If you got the app from the App Store</h2>
+  <ul>
+    <li>These terms are between you and us, not Apple. Apple is not responsible for the app or its content.</li>
+    <li>We, not Apple, provide support and maintenance, and deal with any warranty, product or intellectual property claim about the app.</li>
+    <li>Apple and its subsidiaries are third-party beneficiaries of these terms and may enforce them against you.</li>
+    <li>Apple’s standard licence agreement for apps also applies. If it conflicts with these terms, Apple’s agreement wins.</li>
+  </ul>
+
+  <h2 id="export">17. Export and sanctions</h2>
+  <p>You may not use or export the app in breach of Indian, US or other export control or sanctions laws that apply.</p>
+
+  <h2 id="law">18. Governing law and disputes</h2>
+  <p>
+    These terms are governed by the laws of India. Subject to any consumer protection rules in your own country that
+    cannot be set aside, the courts at {c.courts} have exclusive jurisdiction. Before starting any formal proceedings,
+    please write to us so we can try to put things right.
+  </p>
+
+  <h2 id="changes">19. Changes to these terms</h2>
+  <p>
+    We may update these terms. The date at the top shows the latest version. For an important change, we will tell
+    you in the app or by email before it takes effect.
+  </p>
+
+  <h2 id="contact">20. Contact</h2>
+  <p>
+    Write to <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a> or call <a href={c.phoneHref}>{c.phone}</a>.{' '}
+    Our postal address is {c.name}, {c.address}.
+  </p>
+</LegalLayout>

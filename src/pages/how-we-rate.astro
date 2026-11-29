@@ -1,0 +1,262 @@
+---
+/**
+ * How we rate. Describes the app's rules (draft rules v0.2 in the app spec).
+ * TODO(owner): re-read this page against the final rules once the dietitian has signed them off,
+ * then set `rdSignOff: true` in src/config/site.ts to show the dietitian line.
+ */
+import PageLayout from '@/layouts/PageLayout.astro';
+import PhoneFrame from '@/components/app/PhoneFrame.astro';
+import ResultScreen from '@/components/app/ResultScreen.astro';
+import CategoryIcon from '@/components/illustrations/CategoryIcon.astro';
+import CtaBand from '@/components/site/CtaBand.astro';
+import { site } from '@/config/site';
+import { heroFood } from '@/data/sample-food';
+
+const half = heroFood.portions[1];
+const phoneLabel = `A Sopiva result for a sample food. Good for you. ${half.label} has ${half.net} grams of net carbs, ${Math.round((half.net / heroFood.target) * 100)} percent of a ${heroFood.target} gram ${heroFood.occasion} target.`;
+---
+
+<PageLayout
+  title="How we rate"
+  description="Sopiva never grades a product. See how a result is worked out: portion fit against your own carb target, an estimated glycemic load tier, and a label check."
+  eyebrow="How we rate"
+  heading="We never grade a product."
+  lede="A food is not good or bad. A portion fits your carb target or it doesn’t. So Sopiva gives a result for you, and shows every reason behind it."
+>
+  <Fragment slot="art">
+    <div class="hwr-phone">
+      <PhoneFrame label={phoneLabel}>
+        <ResultScreen grade="good" product={heroFood.name} meta={heroFood.meta} portions={heroFood.portions} target={heroFood.target} selected={1} />
+      </PhoneFrame>
+    </div>
+  </Fragment>
+
+  <section class="band section" aria-labelledby="order-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="order-h">A result is built in a fixed order</h2>
+        <p class="muted">
+          The rules are written down and they are the same for every product. The same product and the same target
+          always give the same answer.
+        </p>
+        {site.rdSignOff && <p><strong>Rules set and reviewed by a registered dietitian.</strong></p>}
+      </div>
+      <ol class="card-grid hwr-order">
+        <li>
+          <span class="icon-disc"><CategoryIcon name="cup" size={28} /></span>
+          <h3>1. Portion fit</h3>
+          <p>The net carbs in a portion, set against the carb target you chose for that meal or snack. This comes first and counts the most.</p>
+        </li>
+        <li>
+          <span class="icon-disc"><CategoryIcon name="glycemic" size={28} /></span>
+          <h3>2. Glycemic load tier</h3>
+          <p>An estimate, shown as Low, Medium or High. A High tier can lower a result.</p>
+        </li>
+        <li>
+          <span class="icon-disc"><CategoryIcon name="check" size={28} /></span>
+          <h3>3. Label check</h3>
+          <p>Facts from the label, such as a high amount of added sugars. Two or more flags can lower a result.</p>
+        </li>
+      </ol>
+      <p class="hwr-rule">
+        The glycemic load tier and the label check can lower a result. They can never raise one.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="results-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="results-h">The three results</h2>
+        <p class="muted">Every result ends in “for you”, because it is about your targets. The same product can suit someone else.</p>
+      </div>
+      <dl class="hwr-results">
+        <div>
+          <dt>Good for you</dt>
+          <dd>One serving fits your target with room to spare, the glycemic load tier is not High, the label check shows fewer than two flags, and added sugars are not high.</dd>
+        </div>
+        <div>
+          <dt>Fair for you</dt>
+          <dd>One serving fits your target but uses most of it, or the glycemic load tier is High, or the label check shows two or more flags.</dd>
+        </div>
+        <div>
+          <dt>Poor fit for you</dt>
+          <dd>The portion people normally eat goes over your target. The result tells you by how many grams, and which portion does fit.</dd>
+        </div>
+      </dl>
+      <p class="measure hwr-after">
+        Tap “Why” on any result and you see the reasons that led to it, in plain words. If you have not set a carb
+        target, Sopiva shows the facts and no result word.
+      </p>
+    </div>
+  </section>
+
+  <section class="band section" aria-labelledby="parts-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="parts-h">The parts, one by one</h2>
+      </div>
+      <div class="prose hwr-prose">
+        <h3 id="net-carbs">Net carbs</h3>
+        <p>
+          Sopiva counts net carbs as total carbohydrate minus fiber, both taken from the label. “Net carbs” has no
+          legal definition in the US, so a number printed on the front of a pack may be worked out differently. When
+          that happens, Sopiva shows its own number and how it got there.
+        </p>
+
+        <h3 id="portions">Portions</h3>
+        <p>
+          Portions are shown in the label’s own household unit, such as ¼ cup, ½ cup and 1 cup, not in grams. Each tap
+          updates the chart and your target %. A small pack that people usually finish in one go, such as a single
+          bottle, is judged as the whole pack, and the result says so.
+        </p>
+
+        <h3 id="glycemic-load">Glycemic load tier</h3>
+        <p>
+          Glycemic load is a food’s glycemic index multiplied by the carbs in a serving, divided by 100. A load of 10
+          or less is Low, 20 or more is High, and Medium sits between.
+        </p>
+        <p>
+          No one publishes a lab-tested glycemic index for most branded foods. So for a packaged food Sopiva starts
+          from the published range for that kind of food, uses the net carbs on the label, and adjusts for fiber,
+          protein and whether it is a drink. The app always labels this tier as an estimate, and it never shows a
+          glycemic index number for a packaged product.
+        </p>
+
+        <h3 id="label-check">Label check</h3>
+        <p>
+          The label check counts “high” amounts per serving, using the FDA’s own guide that 20% or more of a Daily
+          Value is high. That means 10 g or more of added sugars, 4 g or more of saturated fat, or 460 mg or more of
+          sodium in a serving. Each flag is named as a fact, with its number. You see No flags, 1 flag or 2 flags.
+        </p>
+
+        <h3 id="alternatives">See alternatives</h3>
+        <p>
+          When a food does not fit, Sopiva can show up to three products from the same kind of food that have clearly
+          fewer net carbs and no more label flags. No brand can pay to appear there.
+        </p>
+
+        <h3 id="not-rated">What Sopiva does not rate</h3>
+        <p>
+          Some things get no result at all, because a result would mislead. These include alcohol, vitamins and
+          supplements, medicines, infant formula, glucose tablets and gels, and pet food. Cooking ingredients such as
+          oil, flour, sugar and salt get the facts per serving with no result word. If the data for a product is
+          missing or does not add up, Sopiva says it does not know the product yet. It does not guess.
+        </p>
+
+        <h3 id="foods-you-dont-eat">Foods you don’t eat</h3>
+        <p>
+          If you have told Sopiva about a food you don’t eat and the label shows it, the result says so in place of a
+          grade. Sopiva reports what the label says. It cannot promise that a product is free of an allergen, so always
+          read the pack yourself.
+        </p>
+
+        <h3 id="type-1">Type 1, pregnancy and children</h3>
+        <p>
+          People with type 1 get a carbs-only view, with grades off by default. In pregnancy, and for a child an adult
+          shops for, Sopiva shows carbs and facts only until targets from the care team are entered.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="data-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="data-h">Where the data comes from</h2>
+      </div>
+      <ul class="card-grid">
+        <li>
+          <h3>USDA FoodData Central</h3>
+          <p>The US Department of Agriculture’s food and nutrient database, including the labels of branded foods sold in the US.</p>
+          <p><a href="https://fdc.nal.usda.gov/" rel="noopener">fdc.nal.usda.gov</a></p>
+        </li>
+        <li>
+          <h3>Open Food Facts</h3>
+          <p>
+            An open database of food products that anyone can add to. Its data is made available under the{' '}
+            <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener">Open Database License</a>.
+          </p>
+          <p><a href="https://world.openfoodfacts.org/" rel="noopener">openfoodfacts.org</a></p>
+        </li>
+        <li>
+          <h3>The label in your hand</h3>
+          <p>Recipes change, and a database can lag behind. Each result shows where its numbers came from and their date. The label on the pack is always the final word.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="band section sec-tight" aria-labelledby="limits-h">
+    <div class="wrap">
+      <div class="hwr-limits">
+        <h2 id="limits-h">What Sopiva will not do</h2>
+        <ul class="checks">
+          <li><CategoryIcon name="close" size={20} stroke={2.6} /> <span>It does not work out insulin or medicine doses.</span></li>
+          <li><CategoryIcon name="close" size={20} stroke={2.6} /> <span>It does not predict a blood sugar number for any food.</span></li>
+          <li><CategoryIcon name="close" size={20} stroke={2.6} /> <span>It does not diagnose diabetes or score your risk.</span></li>
+          <li><CategoryIcon name="close" size={20} stroke={2.6} /> <span>It does not take money from brands to change what you see.</span></li>
+        </ul>
+        <p class="small muted">
+          Sopiva gives nutrition information, not medical advice. <a href="/medical-disclaimer/">Read the full disclaimer</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand link={{ href: '/how-it-works/', label: 'See every feature' }} />
+</PageLayout>
+
+<style>
+  .hwr-phone :global(.phone) {
+    --pwn: 240;
+  }
+  .hwr-order {
+    list-style: none;
+  }
+  .hwr-rule {
+    margin-top: var(--space-6);
+    font: 600 var(--text-h4) / 1.4 var(--font-display);
+    color: var(--forest);
+    max-width: 40rem;
+  }
+  .hwr-results {
+    margin: 0;
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  }
+  .hwr-results > div {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: var(--space-5);
+  }
+  .hwr-results dt {
+    font: 600 var(--text-h3) / 1.25 var(--font-display);
+    color: var(--forest);
+  }
+  .hwr-results dd {
+    margin: var(--space-2) 0 0;
+    color: var(--ink-2);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+  }
+  .hwr-after {
+    margin-top: var(--space-6);
+  }
+  .hwr-prose h3:first-child {
+    margin-top: 0;
+  }
+  .hwr-prose h3 {
+    scroll-margin-top: var(--space-6);
+  }
+  .hwr-limits {
+    display: grid;
+    gap: var(--space-5);
+    max-width: 44rem;
+  }
+  .hwr-limits .checks :global(svg) {
+    color: var(--ink-2);
+  }
+</style>

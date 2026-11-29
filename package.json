@@ -1,0 +1,41 @@
+{
+  "name": "sopiva-site",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Marketing site and diabetes nutrition library for Sopiva (getsopiva.com)",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && pagefind --site dist",
+    "build:preview": "SHOW_DRAFTS=true astro build && pagefind --site dist",
+    "preview": "astro preview",
+    "check": "astro check",
+    "new": "node scripts/new.mjs",
+    "import": "node scripts/import.mjs",
+    "lint:content": "node scripts/lint-content.mjs",
+    "test:tools": "node scripts/test-tools.mjs",
+    "check:site": "node scripts/check-site.mjs",
+    "lighthouse": "lhci autorun"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/mdx": "^8.1.6",
+    "@astrojs/rss": "^4.0.19",
+    "@astrojs/sitemap": "^3.7.6",
+    "@fontsource/inter": "^5.3.0",
+    "@fontsource/outfit": "^5.3.0",
+    "astro": "^7.4.13",
+    "gsap": "^3.15.1",
+    "sharp": "^0.35.6",
+    "typescript": "^6.0.3"
+  },
+  "devDependencies": {
+    "gray-matter": "^4.0.3",
+    "opentype.js": "^2.0.0",
+    "pagefind": "^1.6.0",
+    "@lhci/cli": "^0.16.1"
+  }
+}

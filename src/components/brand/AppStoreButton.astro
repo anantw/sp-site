@@ -1,0 +1,34 @@
+---
+/**
+ * The download call to action. Shows "Coming soon to the App Store" until
+ * `appStoreLive` is true in src/config/site.ts.
+ *
+ * TODO(owner): once the app is live, swap the text button for Apple's official
+ * "Download on the App Store" badge (developer.apple.com/app-store/marketing/guidelines)
+ * if you prefer it. Apple's badge must be used unmodified, so it is not redrawn here.
+ */
+import { site } from '@/config/site';
+interface Props {
+  class?: string;
+}
+const { class: cls } = Astro.props;
+---
+
+{
+  site.appStoreLive ? (
+    <a class:list={['btn', 'btn-primary', cls]} href={site.appStoreUrl} rel="noopener">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 20h14" />
+      </svg>
+      Download on the App Store
+    </a>
+  ) : (
+    <span class:list={['btn', cls]} aria-disabled="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="8.500" />
+        <path d="M12 7.500V12l3 2" />
+      </svg>
+      Coming soon to the App Store
+    </span>
+  )
+}

@@ -1,0 +1,56 @@
+---
+/** Loading indicator: the sun dot pulsing with a fading ring. */
+interface Props {
+  size?: number;
+  label?: string;
+}
+const { size = 56, label = 'Loading' } = Astro.props;
+---
+
+<span class="ld" role="status">
+  <svg width={size} height={size} viewBox="0 0 72 72" aria-hidden="true" focusable="false">
+    <circle class="ld-ring" cx="36" cy="36" r="16" fill="none" stroke="#F2A33A" stroke-width="3"></circle>
+    <circle class="ld-dot" cx="36" cy="36" r="14" fill="#F2A33A"></circle>
+  </svg>
+  <span class="visually-hidden">{label}</span>
+</span>
+
+<style>
+  .ld {
+    display: inline-flex;
+  }
+  .ld-dot {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: ld-pulse 1.2s ease-in-out infinite;
+  }
+  .ld-ring {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: ld-ring 1.2s ease-out infinite;
+  }
+  @keyframes ld-pulse {
+    0%,
+    100% {
+      transform: scale(0.82);
+    }
+    50% {
+      transform: scale(1);
+    }
+  }
+  @keyframes ld-ring {
+    0% {
+      transform: scale(0.6);
+      opacity: 0.55;
+    }
+    100% {
+      transform: scale(1.6);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ld-ring {
+      opacity: 0;
+    }
+  }
+</style>

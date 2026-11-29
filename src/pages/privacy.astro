@@ -1,0 +1,255 @@
+---
+/**
+ * Privacy policy.
+ *
+ * Written from two sources: the company's own privacy policy on infilogicsystems.com (who we are,
+ * rights, grievance contact, how changes are announced) and the Sopiva app spec, part 4,
+ * "What we hold and where" (what the app sends, where it is kept and for how long).
+ *
+ * TODO(owner): before the app is released, check every line under "The Sopiva app" against the
+ * build you ship and the privacy answers you give Apple. The numbers to check are marked CHECK.
+ */
+import LegalLayout from '@/layouts/LegalLayout.astro';
+import { site } from '@/config/site';
+import { featureStatus } from '@/lib/features';
+
+const c = site.company;
+const analytics =
+  site.analytics.provider === 'plausible'
+    ? 'It counts page views with Plausible, which uses no cookies and does not follow you from site to site.'
+    : site.analytics.provider === 'cloudflare'
+      ? 'It counts page views with Cloudflare Web Analytics, which uses no cookies and does not follow you from site to site.'
+      : 'It runs no analytics.';
+const provider = { mailerlite: 'MailerLite', kit: 'Kit', buttondown: 'Buttondown' }[site.email.provider];
+const trees = featureStatus('real-trees');
+const mail = (subject: string) => `mailto:${site.contactEmail}?subject=${encodeURIComponent(subject)}`;
+---
+
+<LegalLayout title="Privacy policy" description="What the Sopiva app and getsopiva.com collect, what stays on your phone, who we share with, and how to export or delete your data.">
+  <p class="lede">Your targets and your food log stay on your phone. We built Sopiva so that we never receive them.</p>
+
+  <h2 id="short">The short version</h2>
+  <ul>
+    <li>We do not sell your data.</li>
+    <li>We do not use your data for advertising, and the app has no ads.</li>
+    <li>We do not track you across other apps or websites.</li>
+    <li>The app has no account. Your carb targets, profiles and food log are kept on your phone, not on our servers.</li>
+    {site.privacyStatements.map((s) => <li>{s}</li>)}
+    <li>You can delete everything from inside the app.</li>
+  </ul>
+
+  <h2 id="who">Who we are</h2>
+  <p>
+    Sopiva is published by {c.name}, a software company registered in India. Its registered office is {c.address}. In
+    this policy “we” means {c.name}, “the app” means Sopiva for iPhone, and “the website” means {site.domain}.
+  </p>
+  <p>
+    We decide how and why the information described here is used. Under India’s Digital Personal Data Protection Act
+    that makes us the Data Fiduciary, and under EU and UK data protection law the controller.
+  </p>
+
+  <h2 id="website">This website</h2>
+  <ul>
+    <li>The website has no advertising trackers of any kind.</li>
+    <li>It sets no cookies. {analytics} The <a href="/cookies/">cookies page</a> lists the few things it saves in your browser.</li>
+    <li>The free tools work inside your browser. The numbers you type into them are not sent to us.</li>
+    <li>
+      The website is hosted on GitHub Pages. Like any web host, GitHub receives your IP address when your browser asks
+      for a page, and keeps its own server logs.
+    </li>
+    {
+      site.email.action && (
+        <li>
+          If you ask for the free meal plan, your email address goes to {provider}, the service that sends our email.
+          We use it only to send what you asked for and news about Sopiva. Every email has an unsubscribe link.
+        </li>
+      )
+    }
+    <li>If you email us, we keep your message and our reply for up to 24 months so we can help you again.</li>
+  </ul>
+
+  <h2 id="app">The Sopiva app</h2>
+  {
+    !site.appStoreLive && (
+      <p>
+        The app has not been released yet. This section describes how it is built to work. If anything changes before
+        release, we will update this page first.
+      </p>
+    )
+  }
+
+  <h3 id="on-phone">What stays on your phone</h3>
+  <p>These are stored on your iPhone and are not sent to us:</p>
+  <ul>
+    <li>your carb targets and the situation you chose, such as type 2 or prediabetes,</li>
+    <li>profiles, including one for a person you shop for, and the foods each person doesn’t eat,</li>
+    <li>the foods you add, your scan history, your leaves and your reports.</li>
+  </ul>
+  <p>
+    The app does not read from or write to Apple Health, and it does not store your data in iCloud. If you delete the
+    app without exporting first, this information is gone.
+  </p>
+
+  <h3 id="to-us">What reaches our servers</h3>
+  {/* CHECK: every period in this table against the shipped app and server. */}
+  <div class="table-wrap" tabindex="0" role="region" aria-label="What reaches our servers">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">What</th>
+          <th scope="col">Why</th>
+          <th scope="col">Kept for</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">The barcode you scan</th>
+          <td>To look up the product. The request carries no name, no account and no device identifier.</td>
+          <td>Up to 30 days in server logs</td>
+        </tr>
+        <tr>
+          <th scope="row">Your IP address</th>
+          <td>To limit abuse of the lookup service. It is not written to long-term logs.</td>
+          <td>Up to 24 hours</td>
+        </tr>
+        <tr>
+          <th scope="row">A label photo and the numbers you confirm</th>
+          <td>To check the numbers and add a product we did not know. Stored with a random code for your install, not with your name.</td>
+          <td>Photo up to 12 months. The numbers are kept as product data</td>
+        </tr>
+        <tr>
+          <th scope="row">Crash reports</th>
+          <td>To fix faults. They are scrubbed of personal data before they are sent.</td>
+          <td>Up to 90 days</td>
+        </tr>
+        <tr>
+          <th scope="row">Usage counts</th>
+          <td>To see which features are used. Counted in groups, with no identifier for you or your phone.</td>
+          <td>Up to 24 months</td>
+        </tr>
+        <tr>
+          <th scope="row">A report you send about a result</th>
+          <td>To check the product’s data. It carries no account and no health information.</td>
+          <td>Kept with the product’s record</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    The app also uses Apple’s App Attest service to confirm that a request comes from the real Sopiva app. This does not
+    tell us who you are.
+  </p>
+
+  <h3 id="photos">Photos</h3>
+  <p>
+    {site.privacyStatements[0]} {site.privacyStatements[1]} Label numbers are read on your phone, and you confirm them
+    before they are used. No one else who uses Sopiva ever sees a photo you take.
+  </p>
+
+  <h3 id="purchases">Purchases</h3>
+  <p>
+    Sopiva Plus is bought through Apple. Apple handles the payment, and we never see your card or your Apple Account
+    details. The app learns only whether a subscription is active.
+  </p>
+
+  {
+    trees !== 'hidden' && (
+      <>
+        <h3 id="real-trees">Real trees</h3>
+        <p>
+          {trees === 'coming' ? 'Real trees arrive in an update after launch. From then on, to' : 'To'} count real trees
+          fairly, our server keeps an anonymous key made from your App Store purchase, and a random code for each tree,
+          such as “Garden 7K2Q”. When a tree is funded we send only that code to Ecologi, where it appears on our public
+          page. The code is not built from anything about you. It never carries your name or anything about your health.
+          See <a href="/garden/">the garden and real trees</a>.
+        </p>
+      </>
+    )
+  }
+
+  <h2 id="health">Information about your health</h2>
+  <p>
+    A carb target, a diabetes type or a food you don’t eat can say something about your health. The app asks before it
+    collects any of it, and then keeps it on your phone. We do not receive it, we do not sell it, and we do not share
+    it with anyone for advertising.
+  </p>
+
+  <h2 id="sharing">Who we share information with</h2>
+  <p>Only with companies that help us run Sopiva, and only what each one needs:</p>
+  <ul>
+    <li><strong>Apple</strong>, for App Store purchases and App Attest.</li>
+    <li><strong>Functional Software, Inc. (Sentry)</strong>, for scrubbed crash reports.</li>
+    <li><strong>Our hosting provider</strong>, which stores product data, label photos and server logs in the United States.</li>
+    <li><strong>GitHub</strong>, which hosts this website.</li>
+    {site.email.action && <li><strong>{provider}</strong>, which sends our email, if you sign up for it.</li>}
+    {trees !== 'hidden' && <li><strong>Ecologi</strong>, which receives an anonymous tree code and nothing else{trees === 'coming' ? ', once real trees are released' : ''}.</li>}
+  </ul>
+  <p>
+    We may also share information when the law requires it. If Sopiva or {c.name} is ever sold, we will tell you in the
+    app at least 30 days before, and you will be able to export and delete everything first.
+  </p>
+
+  <h2 id="where">Where information is processed</h2>
+  <p>
+    We are based in India. The app’s servers are in the United States, and the companies listed above may process
+    information in the United States, the European Union and other countries. Where the law asks for it, we rely on
+    contract terms that protect the information, including standard contractual clauses for transfers from the EU and
+    the UK.
+  </p>
+
+  <h2 id="security">How we protect information</h2>
+  <ul>
+    <li>All traffic between the app and our servers is encrypted.</li>
+    <li>Data on our servers is encrypted where it is stored.</li>
+    <li>Data in the app is protected by your iPhone’s own file protection while the phone is locked.</li>
+    <li>Access to our systems is limited to named people and needs two-step sign-in.</li>
+  </ul>
+  <p>
+    No system is perfectly secure. If a breach affects your information, we will tell you and the authorities where
+    the law requires it.
+  </p>
+
+  <h2 id="rights">Your choices and rights</h2>
+  <ul>
+    <li><strong>Export.</strong> In the app, “Export my data” saves a file that you keep. It is free on every plan.</li>
+    <li>
+      <strong>Delete.</strong> In the app, “Delete everything” wipes the data on your phone and asks our server to
+      delete any label photos sent from your install. Deleting does not cancel a subscription. Cancel that with Apple.
+    </li>
+    <li>
+      <strong>Ask us.</strong> You can ask for a copy of what we hold, ask us to correct or delete it, withdraw a
+      consent, or object to how we use it. Write to <a href={mail('Privacy request')}>{site.contactEmail}</a> with the
+      subject “Privacy request”.
+    </li>
+  </ul>
+  <p>
+    Because the app has no account, we usually cannot tell which records are yours. We may ask you for a detail, such
+    as the date and time of a label photo, to find them. We answer within 30 days, or sooner where the law requires it.
+    We will never treat you differently for using these rights.
+  </p>
+  <p>
+    Depending on where you live, you may have more rights: for example under US state privacy and health-data laws,
+    in California, in the EU and the UK, or in India, where you may also name another person to use your rights for
+    you. If you are not happy with our answer, you can complain to the privacy or consumer protection authority where
+    you live, or in India to the Data Protection Board.
+  </p>
+
+  <h2 id="children">Children</h2>
+  <p>
+    Sopiva is for adults. You must be 18 or older to use the app, and the app asks before you start. We do not
+    knowingly collect information from children. An adult may keep a profile for a child they shop for. That profile
+    stays on the adult’s phone like any other.
+  </p>
+
+  <h2 id="changes">Changes to this policy</h2>
+  <p>
+    When we change this policy we post the new version here with a new date. If a change is significant, we will tell
+    you in the app or by email before it takes effect.
+  </p>
+
+  <h2 id="contact">Contact and Grievance Officer</h2>
+  <p>
+    For any privacy question or complaint, write to our Grievance Officer at{' '}
+    <a href={mail('Grievance')}>{site.contactEmail}</a>, call <a href={c.phoneHref}>{c.phone}</a>, or write to {c.name}, {c.address}. We acknowledge a grievance within 72 hours and aim to resolve it within 30 days.
+  </p>
+</LegalLayout>

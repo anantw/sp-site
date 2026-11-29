@@ -1,0 +1,97 @@
+---
+import { render, getEntry } from 'astro:content';
+import LibraryLayout from '@/layouts/LibraryLayout.astro';
+import Sources from '@/components/mdx/Sources.astro';
+import FAQ from '@/components/mdx/FAQ.astro';
+import PieceList from '@/components/library/PieceList.astro';
+import { mdxComponents } from '@/components/mdx';
+import { site } from '@/config/site';
+import { getLibrary, urlFor, formatDate, related, authorUrl, type Piece } from '@/lib/library';
+
+export async function getStaticPaths() {
+  const all = await getLibrary();
+  return all.filter((p) => p.data.type === 'glossary').map((piece) => ({ params: { term: piece.id }, props: { piece, all } }));
+}
+const { piece, all } = Astro.props as { piece: Piece; all: Piece[] };
+const d = piece.data;
+if (d.type !== 'glossary') throw new Error('not a glossary term');
+const { Content } = await render(piece);
+const author = await getEntry(d.author);
+const reviewer = d.reviewer ? await getEntry(d.reviewer) : undefined;
+const more = related(piece, all);
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'DefinedTerm',
+    name: d.term,
+    description: d.definition,
+    url: new URL(urlFor(piece), site.url).href,
+    inDefinedTermSet: { '@type': 'DefinedTermSet', name: 'Sopiva glossary', url: new URL('/learn/glossary/', site.url).href },
+  },
+];
+---
+
+<LibraryLayout
+  title={d.title}
+  description={d.description}
+  crumbs={[{ label: 'Library', href: '/learn/' }, { label: 'Glossary', href: '/learn/glossary/' }, { label: d.term }]}
+  noindex={d.noindex}
+  draft={d.draft}
+  image={`/og/${piece.id}.png`}
+  jsonLd={jsonLd}
+  searchable
+>
+  <article class="term">
+    <header>
+      <p class="eyebrow">Glossary</p>
+      <h1>{d.term}</h1>
+      {d.alsoCalled.length > 0 && <p class="muted">Also called: {d.alsoCalled.join(', ')}</p>}
+      <p class="term-def">{d.definition}</p>
+    </header>
+    <div class="prose"><Content components={mdxComponents} /></div>
+    <FAQ items={d.faq} />
+    <Sources items={d.sources} />
+    <p class="small muted term-meta">
+      Written by <a href={authorUrl(author.id)}>{author.data.name}</a>.{' '}
+      {reviewer && <>Reviewed by <a href={authorUrl(reviewer.id)}>{reviewer.data.name}</a>.{' '}</>}
+      Updated {formatDate(d.updatedAt)}.
+    </p>
+  </article>
+  {
+    more.length > 0 && (
+      <section class="term-more">
+        <h2>Read more</h2>
+        <PieceList pieces={more} compact />
+      </section>
+    )
+  }
+</LibraryLayout>
+
+<style>
+  .term {
+    max-width: var(--measure);
+  }
+  .term header {
+    display: grid;
+    gap: var(--space-3);
+    padding-block: var(--space-4) var(--space-6);
+  }
+  .term-def {
+    font: 600 var(--text-h3) / 1.35 var(--font-display);
+    color: var(--forest);
+    padding: var(--space-5);
+    border-radius: var(--radius-lg);
+    background: var(--forest-tint);
+    max-width: none;
+  }
+  .term-meta {
+    margin-top: var(--space-8);
+  }
+  .term-more {
+    margin-top: var(--space-10);
+    padding-top: var(--space-8);
+    border-top: 1px solid var(--line);
+    display: grid;
+    gap: var(--space-5);
+  }
+</style>

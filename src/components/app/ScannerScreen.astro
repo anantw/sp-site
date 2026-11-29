@@ -1,0 +1,135 @@
+---
+/**
+ * A drawing of the app's scanner, 390 x 844, for use inside <PhoneFrame>.
+ * The "camera" shows a close-up of the sample box's barcode. The scroll scene
+ * slides the feed in and moves the scan line; with no script it is a still picture.
+ */
+import { ICONS } from '@/components/illustrations/kit';
+const widths = [5, 2.5, 7, 3.5, 2.5, 6, 3.5, 7, 2.5, 5, 3.5, 2.5, 7, 3.5, 5, 2.5, 5, 3.5, 6, 2.5];
+let x = 0;
+const bars = widths.map((w) => {
+  const bar = { x, w };
+  x += w + 4.3;
+  return bar;
+});
+const i = (d: string, size = 22, sw = 2) =>
+  `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+---
+
+<div class="sc">
+  <div class="sc-top">
+    <span class="sc-ib" set:html={i(ICONS.close)} />
+    <span class="sc-title">Scan</span>
+    <span class="sc-ib"></span>
+  </div>
+
+  <div class="sc-view">
+    <div class="sc-feed" data-scan="feed">
+      <svg viewBox="0 0 318 318" width="318" height="318">
+        <rect x="-40" y="-40" width="398" height="398" fill="#E3EFE6"></rect>
+        <path d="M-40 62h398" stroke="#14482E" stroke-width="3" fill="none"></path>
+        <text x="28" y="44" font-family="Outfit, sans-serif" font-weight="600" font-size="26" fill="#14482E">Morning Oat Crunch</text>
+        <rect x="44" y="104" width="230" height="156" rx="16" fill="#FFFFFF" stroke="#14482E" stroke-width="3"></rect>
+        <g transform="translate(68 126)" fill="#14482E">
+          {bars.map((b) => <rect x={b.x} y="0" width={b.w} height="92" rx="1"></rect>)}
+        </g>
+        <path d="M70 238h178" stroke="#14482E" stroke-width="4" stroke-linecap="round" stroke-dasharray="12 9" opacity="0.55" fill="none"></path>
+      </svg>
+    </div>
+    <svg class="sc-corners" viewBox="0 0 318 318" width="318" height="318" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14 58V30a16 16 0 0 1 16-16h28M260 14h28a16 16 0 0 1 16 16v28M304 260v28a16 16 0 0 1-16 16h-28M58 304H30a16 16 0 0 1-16-16v-28"></path>
+    </svg>
+    <span class="sc-line" data-scan="line"></span>
+  </div>
+
+  <p class="sc-hint">Point at a barcode</p>
+  <div class="sc-modes">
+    <span class="is-on">Barcode</span>
+    <span>Label</span>
+  </div>
+</div>
+
+<style>
+  .sc {
+    width: 390px;
+    height: 844px;
+    background: #0b2015;
+    color: #fff;
+    font: 400 15px/20px var(--font-text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .sc :global(svg) {
+    display: block;
+  }
+  .sc-top {
+    align-self: stretch;
+    height: 44px;
+    margin-top: 46px;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .sc-ib {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .sc-title {
+    font: 600 17px/1 var(--font-display);
+  }
+  .sc-view {
+    position: relative;
+    width: 318px;
+    height: 318px;
+    margin-top: 96px;
+    border-radius: 28px;
+    overflow: hidden;
+    background: #173626;
+  }
+  .sc-feed,
+  .sc-corners {
+    position: absolute;
+    inset: 0;
+  }
+  .sc-line {
+    position: absolute;
+    left: 22px;
+    right: 22px;
+    top: 50%;
+    height: 4px;
+    border-radius: 2px;
+    background: #f2a33a;
+  }
+  .sc-hint {
+    margin-top: 28px;
+    font-weight: 600;
+    font-size: 17px;
+  }
+  .sc-modes {
+    margin-top: auto;
+    margin-bottom: 64px;
+    display: flex;
+    gap: 6px;
+    padding: 6px;
+    border-radius: 28px;
+    background: rgba(255, 255, 255, 0.12);
+  }
+  .sc-modes span {
+    min-width: 104px;
+    height: 44px;
+    border-radius: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+  }
+  .sc-modes .is-on {
+    background: #fff;
+    color: #14482e;
+  }
+</style>

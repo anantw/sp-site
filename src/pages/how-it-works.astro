@@ -1,0 +1,183 @@
+---
+/** How it works and every feature, each with its status from src/data/features.json. */
+import PageLayout from '@/layouts/PageLayout.astro';
+import PhoneFrame from '@/components/app/PhoneFrame.astro';
+import ResultScreen from '@/components/app/ResultScreen.astro';
+import Illustration from '@/components/illustrations/Illustration.astro';
+import CategoryIcon from '@/components/illustrations/CategoryIcon.astro';
+import CtaBand from '@/components/site/CtaBand.astro';
+import { visibleFeatures, GROUPS } from '@/lib/features';
+import { site } from '@/config/site';
+import { heroFood } from '@/data/sample-food';
+
+const half = heroFood.portions[1];
+const phoneLabel = `The Sopiva result screen for a sample food. Good for you. ${half.label} has ${half.net} grams of net carbs, ${Math.round((half.net / heroFood.target) * 100)} percent of a ${heroFood.target} gram ${heroFood.occasion} target.`;
+const liveLabel = site.appStoreLive ? 'In the app' : 'At launch';
+const groups = GROUPS.map((g) => ({ ...g, features: visibleFeatures.filter((f) => f.group === g.id) })).filter((g) => g.features.length > 0);
+---
+
+<PageLayout
+  title="How Sopiva works"
+  description="Scan a packaged food, see how a portion fits your own carb target, and pick the portion that fits. Every Sopiva feature, with what is ready and what is coming."
+  eyebrow="How it works"
+  heading="Scan it. See how it fits you."
+  lede="Sopiva answers one question in a few seconds: how much of this food fits my carb target? Here is what happens, step by step."
+>
+  <Fragment slot="art">
+    <div class="hiw-phone">
+      <PhoneFrame label={phoneLabel}>
+        <ResultScreen grade="good" product={heroFood.name} meta={heroFood.meta} portions={heroFood.portions} target={heroFood.target} selected={1} />
+      </PhoneFrame>
+    </div>
+  </Fragment>
+
+  <section class="band section" aria-labelledby="steps-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="steps-h">Three steps, a few seconds</h2>
+      </div>
+      <ol class="hiw-steps">
+        <li data-rise>
+          <Illustration name="barcode" size="min(100%, 180px)" animate sun={false} />
+          <h3><span class="hiw-n">1</span> Scan</h3>
+          <p>
+            Point your phone at the barcode on any packaged food. If the barcode is not found, snap the Nutrition Facts
+            label, or type the numbers in.
+          </p>
+        </li>
+        <li data-rise>
+          <Illustration name="phone" size="min(100%, 180px)" sun={false} />
+          <h3><span class="hiw-n">2</span> See how it fits you</h3>
+          <p>
+            The result is made for you. It compares the net carbs in a portion with the target you set for that meal or
+            snack. Tap “Why” to see each reason.
+          </p>
+        </li>
+        <li data-rise>
+          <Illustration name="cup" label="½" fill={0.5} size="min(100%, 180px)" sun={false} />
+          <h3><span class="hiw-n">3</span> Pick your portion</h3>
+          <p>
+            Tap ¼ cup, ½ cup or 1 cup. The chart and your target % change as you tap. If no portion fits, Sopiva shows
+            alternatives from the same aisle.
+          </p>
+        </li>
+      </ol>
+      <p class="hiw-more"><a href="/how-we-rate/">Read exactly how a result is worked out</a></p>
+    </div>
+  </section>
+
+  {
+    groups.map((g, i) => (
+      <section class:list={['section', 'sec-tight', i % 2 === 1 && 'band']} aria-labelledby={`g-${g.id}`}>
+        <div class="wrap hiw-group">
+          <div class="hiw-group-head">
+            <h2 id={`g-${g.id}`}>{g.title}</h2>
+            <p class="muted">{g.intro}</p>
+          </div>
+          <ul class="hiw-list">
+            {g.features.map((f) => (
+              <li id={f.id}>
+                <span class="icon-disc">
+                  <CategoryIcon name={f.icon} size={28} />
+                </span>
+                <div>
+                  <h3>{f.title}</h3>
+                  <p>{f.body}</p>
+                  <span class:list={['status', f.status === 'live' ? 'status-live' : 'status-coming']}>
+                    {f.status === 'live' ? liveLabel : 'Coming soon'}
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    ))
+  }
+
+  <CtaBand link={{ href: '/pricing/', label: 'See what is free and what is in Plus' }} />
+</PageLayout>
+
+<style>
+  .hiw-phone :global(.phone) {
+    --pwn: 240;
+  }
+  .hiw-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-8) var(--space-6);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  }
+  .hiw-steps li {
+    display: grid;
+    gap: var(--space-3);
+    justify-items: start;
+    align-content: start;
+  }
+  .hiw-steps h3 {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .hiw-n {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 2px solid var(--forest);
+    font-size: 1rem;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .hiw-steps p {
+    color: var(--ink-2);
+    max-width: 36ch;
+  }
+  .hiw-more {
+    margin-top: var(--space-8);
+    font-weight: 600;
+  }
+  .hiw-group {
+    display: grid;
+    gap: var(--space-6);
+  }
+  .hiw-group-head {
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+  }
+  .hiw-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-6) var(--space-8);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  }
+  .hiw-list li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: start;
+    scroll-margin-top: var(--space-6);
+  }
+  .hiw-list h3 {
+    font-size: var(--text-h4);
+    line-height: 1.3;
+  }
+  .hiw-list p {
+    color: var(--ink-2);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    margin-block: var(--space-1) var(--space-3);
+    max-width: 44ch;
+  }
+  @media (min-width: 1000px) {
+    .hiw-group {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 2.2fr);
+      gap: var(--space-10);
+    }
+  }
+</style>

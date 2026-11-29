@@ -1,0 +1,61 @@
+---
+/**
+ * Press coverage. Reads `press` from src/data/social-proof.json and shows nothing
+ * at all while that list is empty. Entry shape:
+ *   { "outlet": "Name of the publication", "title": "Headline", "url": "https://…", "date": "2027-02-01" }
+ * Real coverage only, each with a link to the article. Names are shown as text, not as logos.
+ */
+import data from '@/data/social-proof.json';
+interface Mention {
+  outlet: string;
+  title: string;
+  url: string;
+  date?: string;
+}
+const items = data.press as Mention[];
+---
+
+{
+  items.length > 0 && (
+    <section class="press-said section sec-tight" aria-labelledby="press-said-h">
+      <div class="wrap">
+        <h2 id="press-said-h">In the press</h2>
+        <ul>
+          {items.map((m) => (
+            <li>
+              <span class="outlet">{m.outlet}</span>
+              <a href={m.url} rel="noopener">
+                {m.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  h2 {
+    margin-bottom: var(--space-5);
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-3);
+  }
+  li {
+    display: grid;
+    gap: 2px;
+    padding: var(--space-4) var(--space-5);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+  }
+  .outlet {
+    font: 600 var(--text-small) / 1.3 var(--font-display);
+    color: var(--ink-2);
+  }
+</style>

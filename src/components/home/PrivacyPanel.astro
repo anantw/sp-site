@@ -1,0 +1,91 @@
+---
+/** Privacy panel. It shows only the statements listed in src/config/site.ts, word for word. */
+import CategoryIcon from '@/components/illustrations/CategoryIcon.astro';
+import { site } from '@/config/site';
+---
+
+<section class="privacy section" aria-labelledby="privacy-h">
+  <div class="wrap privacy-in">
+    <div class="privacy-head">
+      <span class="privacy-icon"><CategoryIcon name="lock" size={32} /></span>
+      <div class="privacy-title">
+        <p class="eyebrow">Private by design</p>
+        <h2 id="privacy-h">Your food is your business</h2>
+      </div>
+    </div>
+    <ul class="privacy-list">
+      {
+        site.privacyStatements.map((s) => (
+          <li>
+            <span class="privacy-check"><CategoryIcon name="check" size={20} stroke={2.6} /></span>
+            <span>{s}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .privacy-in {
+    display: grid;
+    gap: var(--space-6);
+  }
+  .privacy-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+  .privacy-title {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .privacy-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--forest);
+    color: var(--cream);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .privacy-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-3);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  }
+  .privacy-list li {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: var(--space-5);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-3);
+    font-weight: 600;
+    line-height: 1.45;
+  }
+  .privacy-check {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--forest-tint);
+    color: var(--forest);
+    display: grid;
+    place-items: center;
+  }
+  @media (min-width: 900px) {
+    .privacy-in {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr);
+      align-items: center;
+      gap: var(--space-10);
+    }
+    .privacy-list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

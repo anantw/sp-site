@@ -1,0 +1,35 @@
+---
+import Wordmark from '@/components/brand/Wordmark.astro';
+import AppStoreButton from '@/components/brand/AppStoreButton.astro';
+---
+
+<section class="final section" aria-labelledby="final-h">
+  <div class="wrap">
+    <div class="final-panel">
+      <h2 id="final-h" class="visually-hidden">Get Sopiva</h2>
+      <Wordmark tone="cream" width="min(64vw, 300px)" tagline />
+      <p>Scan a food. See the portion that fits you.</p>
+      <AppStoreButton />
+    </div>
+  </div>
+</section>
+
+<style>
+  .final {
+    padding-bottom: 0;
+  }
+  .final-panel {
+    background: radial-gradient(circle at 30% 22%, var(--icon-from), var(--icon-to) 90%);
+    color: var(--cream);
+    border-radius: var(--radius-xl);
+    padding: clamp(40px, 8vw, 88px) var(--space-5);
+    display: grid;
+    gap: var(--space-5);
+    justify-items: center;
+    text-align: center;
+  }
+  .final-panel p {
+    font-size: var(--text-lede);
+    line-height: 1.4;
+  }
+</style>

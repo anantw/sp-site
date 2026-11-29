@@ -1,0 +1,50 @@
+---
+/** One quiet card about the app. Never a pop-up. Use <AppCard /> once in the middle of a piece; the page adds one at the end. */
+import AppIcon from '@/components/brand/AppIcon.astro';
+import AppStoreButton from '@/components/brand/AppStoreButton.astro';
+interface Props {
+  line?: string;
+}
+const { line = 'Scan a packaged food and see how a portion fits your own carb target.' } = Astro.props;
+---
+
+<div class="appcard" role="note" aria-label="About the Sopiva app">
+  <AppIcon size={56} />
+  <div class="appcard-text">
+    <p class="appcard-name">Sopiva</p>
+    <p class="appcard-line">{line}</p>
+  </div>
+  <AppStoreButton />
+</div>
+
+<style>
+  .appcard {
+    margin-block: var(--space-8);
+    padding: var(--space-5);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+  }
+  .appcard-text {
+    flex: 1 1 240px;
+  }
+  .appcard-name {
+    font: 600 var(--text-h4) / 1.2 var(--font-display);
+    color: var(--forest);
+  }
+  .appcard-line {
+    color: var(--ink-2);
+    font-size: 1.0625rem;
+    line-height: 1.45;
+    margin-top: 2px !important;
+  }
+  @media print {
+    .appcard {
+      display: none;
+    }
+  }
+</style>

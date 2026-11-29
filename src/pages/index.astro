@@ -1,0 +1,59 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Hero from '@/components/home/Hero.astro';
+import ScanScene from '@/components/home/ScanScene.astro';
+import PortionDemo from '@/components/home/PortionDemo.astro';
+import HowItWorks from '@/components/home/HowItWorks.astro';
+import Different from '@/components/home/Different.astro';
+import Garden from '@/components/home/Garden.astro';
+import PrivacyPanel from '@/components/home/PrivacyPanel.astro';
+import LibraryTeaser from '@/components/home/LibraryTeaser.astro';
+import MealPlanSignup from '@/components/home/MealPlanSignup.astro';
+import PricingTeaser from '@/components/home/PricingTeaser.astro';
+import FinalCta from '@/components/home/FinalCta.astro';
+import Testimonials from '@/components/site/Testimonials.astro';
+import { site } from '@/config/site';
+
+const jsonLd: Record<string, unknown>[] = [
+  { '@context': 'https://schema.org', '@type': 'Organization', name: site.publisher, url: site.url, email: site.contactEmail, telephone: site.company.phone, sameAs: [site.company.url], brand: { '@type': 'Brand', name: site.name } },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: site.name,
+    url: site.url,
+    description: site.description,
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: { '@type': 'EntryPoint', urlTemplate: `${site.url}/search/?q={search_term_string}` },
+      'query-input': 'required name=search_term_string',
+    },
+  },
+];
+// The app is described to search engines only once it can actually be downloaded.
+if (site.appStoreLive) {
+  jsonLd.push({
+    '@context': 'https://schema.org',
+    '@type': 'MobileApplication',
+    name: site.appStoreName,
+    operatingSystem: 'iOS',
+    applicationCategory: 'HealthApplication',
+    installUrl: site.appStoreUrl,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  });
+}
+---
+
+<BaseLayout jsonLd={jsonLd} searchable>
+  <Hero />
+  <ScanScene />
+  <PortionDemo />
+  <HowItWorks />
+  <Different />
+  <Garden />
+  <PrivacyPanel />
+  <Testimonials />
+  <LibraryTeaser />
+  <MealPlanSignup />
+  <PricingTeaser />
+  <FinalCta />
+</BaseLayout>

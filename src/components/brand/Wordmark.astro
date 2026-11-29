@@ -1,0 +1,115 @@
+---
+/**
+ * The Sopiva wordmark: Outfit SemiBold outlines, slightly rounded corners,
+ * a dotless i topped by the sun dot. Forest on light grounds, cream on forest.
+ *
+ * `animated` plays the signature intro once: letters rise 70 ms apart, the dot
+ * drops onto the i with a small squash, then the tagline fades in (about 1.4 s).
+ * Under prefers-reduced-motion it shows complete at once.
+ */
+import { WORDMARK_VIEWBOX, WORDMARK_LETTERS, WORDMARK_DOT, WORDMARK_STROKE } from './outlines';
+import { site } from '@/config/site';
+
+interface Props {
+  tone?: 'forest' | 'cream';
+  /** Width in CSS pixels or any CSS length. Minimum on screen is 96px. */
+  width?: number | string;
+  animated?: boolean;
+  tagline?: boolean;
+  /** Set false when the wordmark sits beside visible text that already names the brand. */
+  labelled?: boolean;
+  class?: string;
+}
+const { tone = 'forest', width = 160, animated = false, tagline = false, labelled = true, class: cls } = Astro.props;
+const w = typeof width === 'number' ? `${width}px` : width;
+---
+
+<span class:list={['wm', `wm-${tone}`, animated && 'wm-animated', cls]} style={`--wm-w:${w}`}>
+  <svg
+    class="wm-svg"
+    viewBox={WORDMARK_VIEWBOX}
+    role={labelled ? 'img' : undefined}
+    aria-label={labelled ? 'Sopiva' : undefined}
+    aria-hidden={labelled ? undefined : 'true'}
+    focusable="false"
+  >
+    <g fill="currentColor" stroke="currentColor" stroke-width={WORDMARK_STROKE} stroke-linejoin="round">
+      {WORDMARK_LETTERS.map((d, i) => <path class="wm-l" style={`--i:${i}`} d={d} />)}
+    </g>
+    <circle class="wm-d" cx={WORDMARK_DOT.cx} cy={WORDMARK_DOT.cy} r={WORDMARK_DOT.r} fill="#F2A33A"></circle>
+  </svg>
+  {tagline && <span class="wm-t">{site.tagline}</span>}
+</span>
+
+<style>
+  .wm {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(var(--wm-w) * 0.075);
+    line-height: 1;
+  }
+  .wm-forest {
+    color: var(--forest);
+  }
+  .wm-cream {
+    color: var(--cream);
+  }
+  .wm-svg {
+    width: var(--wm-w);
+    min-width: 96px;
+    height: auto;
+    overflow: visible;
+  }
+  .wm-t {
+    font: 500 clamp(1rem, calc(var(--wm-w) * 0.068), 1.5rem) / 1.3 var(--font-text);
+    letter-spacing: 0.01em;
+    color: var(--ink-2);
+  }
+  .wm-cream .wm-t {
+    color: var(--cream);
+  }
+
+  .wm-animated .wm-l {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: wm-letter 450ms var(--ease-out) both;
+    animation-delay: calc(var(--i) * 70ms);
+  }
+  .wm-animated .wm-d {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: wm-dot 620ms ease-out 480ms both;
+  }
+  .wm-animated .wm-t {
+    animation: wm-tag 400ms ease-out 1000ms both;
+  }
+  @keyframes wm-letter {
+    from {
+      opacity: 0;
+      transform: translateY(22px);
+    }
+  }
+  @keyframes wm-dot {
+    0% {
+      opacity: 0;
+      transform: translateY(-90px);
+    }
+    45% {
+      opacity: 1;
+      transform: translateY(0) scale(1.15, 0.8);
+    }
+    72% {
+      transform: translateY(-14px) scale(0.95, 1.05);
+    }
+    100% {
+      transform: translateY(0) scale(1);
+    }
+  }
+  @keyframes wm-tag {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+</style>

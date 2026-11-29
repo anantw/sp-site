@@ -1,0 +1,119 @@
+---
+/** Label decoder: type the numbers off a Nutrition Facts panel and see each one explained. */
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import Field from '@/components/tools/Field.astro';
+import ToolActions from '@/components/tools/ToolActions.astro';
+import { getLibrary, urlFor } from '@/lib/library';
+
+const guide = (await getLibrary()).find((p) => p.id === 'read-a-nutrition-facts-label');
+---
+
+<ToolLayout
+  tool="label"
+  description="Free Nutrition Facts label decoder. Type in the carbs, fiber, sugars and sodium from a food label and see what each number means, in plain words."
+  lede="Type in the numbers from a Nutrition Facts panel. Each one is explained in plain words, with its share of the Daily Value."
+>
+  <Fragment slot="tool">
+    <form class="tool-form" data-tool="label" novalidate>
+      <div class="tool-fields">
+        <Field id="l-carbs" name="carbs" label="Total carbohydrate" unit="g" example="37" />
+        <Field id="l-fiber" name="fiber" label="Dietary fiber" unit="g" example="4" />
+        <Field id="l-sugars" name="sugars" label="Total sugars" unit="g" example="12" />
+        <Field id="l-added" name="added" label="Added sugars" unit="g" example="10" />
+        <Field id="l-alcohols" name="alcohols" label="Sugar alcohols" unit="g" example="" hint="Only if listed" />
+        <Field id="l-satfat" name="satfat" label="Saturated fat" unit="g" example="1" />
+        <Field id="l-sodium" name="sodium" label="Sodium" unit="mg" example="160" />
+        <Field id="l-servings" name="servings" label="Servings per container" example="8" hint="Optional" />
+      </div>
+      <ToolActions example="Fill in the FDA’s sample label" />
+    </form>
+    <div class="tool-out" data-out="label" data-state="empty" role="status">
+      <p class="tool-sub">Type the total carbohydrate to begin. Fill in as many of the other boxes as you like.</p>
+    </div>
+  </Fragment>
+
+  <h2>How to read a label</h2>
+  <ol>
+    <li><strong>Start with the serving size.</strong> Every number on the panel is for one serving, not for the pack.</li>
+    <li><strong>Find total carbohydrate.</strong> Fiber, sugars and starch are all inside it.</li>
+    <li>
+      <strong>Use the 5 and 20 guide.</strong> The{' '}
+      <a href="https://www.fda.gov/food/nutrition-facts-label/how-understand-and-use-nutrition-facts-label" rel="noopener">FDA</a>{' '}
+      says 5% of the Daily Value or less is low, and 20% or more is high.
+    </li>
+  </ol>
+  <h2>Daily Values this tool uses</h2>
+  <ul>
+    <li>Dietary fiber: 28 g</li>
+    <li>Added sugars: 50 g</li>
+    <li>Saturated fat: 20 g</li>
+    <li>Sodium: 2,300 mg</li>
+  </ul>
+  <p>These are the FDA’s Daily Values for adults, based on 2,000 calories a day. Your own needs may differ.</p>
+  {guide && <p><a href={urlFor(guide)}>Read the guide: {guide.data.title}</a></p>}
+</ToolLayout>
+
+<script>
+  import { show, DV, percentDV, dvLevel, carbChoices } from '@/lib/tools';
+  import { setUpTool, el } from '@/lib/tool-dom';
+
+  const levelText = (pct: number) =>
+    ({ low: 'That is low: 5% of the Daily Value or less.', high: 'That is high: 20% of the Daily Value or more.', between: 'That sits between low (5%) and high (20%).' })[dvLevel(pct)];
+
+  function item(title: string, figure: string, text: string) {
+    return el('li', '', [el('h3', '', [title, el('b', '', figure)]), el('p', '', text)]);
+  }
+
+  setUpTool('label', (v) => {
+    if (v.carbs === null) return { state: 'empty', nodes: [el('p', 'tool-sub', 'Type the total carbohydrate to begin. Fill in as many of the other boxes as you like.')] };
+    const carbs = v.carbs;
+    const fiber = v.fiber ?? 0;
+    const sugars = v.sugars ?? 0;
+    const alcohols = v.alcohols ?? 0;
+
+    // A label rounds each line, so allow one gram of slack before saying the numbers don't add up.
+    if (fiber + sugars + alcohols > carbs + 1) {
+      return { state: 'msg', nodes: [el('p', 'tool-msg', 'These numbers don’t add up: fiber, sugars and sugar alcohols together are more than the total carbohydrate. Please check what you typed.')] };
+    }
+    if (v.added !== null && v.sugars !== null && v.added > v.sugars) {
+      return { state: 'msg', nodes: [el('p', 'tool-msg', 'Added sugars can’t be more than total sugars. Please check what you typed.')] };
+    }
+
+    const choices = carbChoices(carbs);
+    const items: Node[] = [
+      item('Total carbohydrate', `${show(carbs)} g`, `This is the number to count. Fiber, sugars and starch are all inside it, so don’t add them on top. It is about ${choices} carb ${choices === '1' ? 'choice' : 'choices'} (one choice is about 15 g).`),
+    ];
+    if (v.fiber !== null) {
+      const pct = percentDV(fiber, DV.fiber);
+      items.push(item('Dietary fiber', `${show(fiber)} g · ${pct}% DV`, `${levelText(pct)} The Daily Value for fiber is ${DV.fiber} g.`));
+      items.push(item('Net carbs', `${show(Math.max(0, carbs - fiber))} g`, 'Total carbohydrate minus fiber. “Net carbs” has no legal definition, so a number on the front of a pack may be counted another way.'));
+    }
+    if (v.sugars !== null) {
+      items.push(item('Total sugars', `${show(sugars)} g`, 'Sugars are already inside the total carbohydrate. This line covers sugars found naturally in the food and any that were added.'));
+    }
+    if (v.added !== null) {
+      const pct = percentDV(v.added, DV.addedSugars);
+      const rest = v.sugars !== null ? ` The other ${show(Math.max(0, sugars - v.added))} g of sugars are naturally in the food.` : '';
+      items.push(item('Added sugars', `${show(v.added)} g · ${pct}% DV`, `${levelText(pct)} The Daily Value for added sugars is ${DV.addedSugars} g.${rest}`));
+    }
+    if (alcohols > 0) {
+      items.push(item('Sugar alcohols', `${show(alcohols)} g`, 'Sugar alcohols are inside the total carbohydrate too. They are counted in different ways, so ask your care team how to count them.'));
+    }
+    if (v.sugars !== null && v.fiber !== null) {
+      items.push(item('Starch and other carbs', `${show(Math.max(0, carbs - fiber - sugars - alcohols))} g`, 'What is left after fiber and sugars. In most foods this is starch.'));
+    }
+    if (v.satfat !== null) {
+      const pct = percentDV(v.satfat, DV.satFat);
+      items.push(item('Saturated fat', `${show(v.satfat)} g · ${pct}% DV`, `${levelText(pct)} The Daily Value for saturated fat is ${DV.satFat} g.`));
+    }
+    if (v.sodium !== null) {
+      const pct = percentDV(v.sodium, DV.sodium);
+      items.push(item('Sodium', `${show(v.sodium, 0)} mg · ${pct}% DV`, `${levelText(pct)} The Daily Value for sodium is 2,300 mg.`));
+    }
+    if (v.servings !== null && v.servings > 0) {
+      items.push(item('The whole pack', `${show(carbs * v.servings)} g`, `${show(v.servings, 2)} servings × ${show(carbs)} g = ${show(carbs * v.servings)} g of carbohydrate if you ate all of it.`));
+    }
+
+    return { state: 'ok', nodes: [el('p', 'tool-out-label', 'Your label, explained'), el('ul', 'decode', items), el('p', 'tool-sub', 'All amounts are for one serving, unless a line says otherwise.')] };
+  });
+</script>

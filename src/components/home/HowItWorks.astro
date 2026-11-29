@@ -1,0 +1,78 @@
+---
+import Illustration from '@/components/illustrations/Illustration.astro';
+---
+
+<section class="how section" id="how" aria-labelledby="how-h">
+  <div class="wrap how-in">
+    <div class="how-head">
+      <p class="eyebrow">How it works</p>
+      <h2 id="how-h">Three steps, a few seconds</h2>
+    </div>
+    <ol class="how-steps">
+      <li data-rise>
+        <Illustration name="barcode" size="min(100%, 200px)" animate sun={false} />
+        <h3><span class="how-n">1</span> Scan</h3>
+        <p>Scan the barcode on any packaged food. No barcode match? Snap the Nutrition Facts label instead.</p>
+      </li>
+      <li data-rise style="--d: 90ms">
+        <Illustration name="phone" size="min(100%, 200px)" sun={false} />
+        <h3><span class="how-n">2</span> See how it fits you</h3>
+        <p>You get a result for you: how a portion sits against your own carb target, with a tap to see why.</p>
+      </li>
+      <li data-rise style="--d: 180ms">
+        <Illustration name="cup" label="½" fill={0.5} size="min(100%, 200px)" sun={false} />
+        <h3><span class="how-n">3</span> Pick your portion</h3>
+        <p>Tap ¼ cup, ½ cup or 1 cup to find the portion that fits. If none does, see alternatives.</p>
+      </li>
+    </ol>
+    <p class="how-more"><a href="/how-it-works/">See every feature</a> · <a href="/how-we-rate/">How a result is worked out</a></p>
+  </div>
+</section>
+
+<style>
+  .how-in {
+    display: grid;
+    gap: var(--space-8);
+  }
+  .how-more {
+    font-weight: 600;
+  }
+  .how-head {
+    display: grid;
+    gap: var(--space-3);
+  }
+  .how-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-8) var(--space-6);
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  }
+  .how-steps li {
+    display: grid;
+    gap: var(--space-3);
+    justify-items: start;
+    align-content: start;
+    animation-delay: var(--d, 0ms);
+  }
+  .how-steps h3 {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .how-n {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 2px solid var(--forest);
+    font-size: 1rem;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .how-steps p {
+    color: var(--ink-2);
+    max-width: 34ch;
+  }
+</style>

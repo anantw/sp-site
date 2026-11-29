@@ -1,0 +1,26 @@
+---
+/** Site search results. /search/?q=oatmeal fills the box and runs the search. */
+import '@/styles/pages.css';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import LibrarySearch from '@/components/library/LibrarySearch.astro';
+---
+
+<BaseLayout title="Search" description="Search the Sopiva website and library." noindex>
+  <section class="wrap search-page">
+    <h1>Search</h1>
+    <LibrarySearch label="Search Sopiva" fromUrl />
+    <noscript>
+      <p>Search needs JavaScript. You can browse the <a href="/learn/">library</a> and the <a href="/tools/">free tools</a> without it.</p>
+    </noscript>
+  </section>
+</BaseLayout>
+
+<style>
+  .search-page {
+    padding-block: clamp(32px, 6vw, 72px);
+    display: grid;
+    gap: var(--space-5);
+    min-height: 50vh;
+    align-content: start;
+  }
+</style>

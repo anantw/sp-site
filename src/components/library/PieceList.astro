@@ -1,0 +1,44 @@
+---
+/** A grid of piece cards, with a calm empty state. */
+import PieceCard from './PieceCard.astro';
+import type { Piece } from '@/lib/library';
+interface Props {
+  pieces: Piece[];
+  level?: 2 | 3;
+  compact?: boolean;
+  empty?: string;
+}
+const { pieces, level = 3, compact = false, empty = 'The first guides here are being written and reviewed. They open soon.' } = Astro.props;
+---
+
+{
+  pieces.length > 0 ? (
+    <ul class:list={['plist', compact && 'is-compact']}>
+      {pieces.map((p) => <li><PieceCard piece={p} level={level} compact={compact} /></li>)}
+    </ul>
+  ) : (
+    <p class="plist-empty">{empty}</p>
+  )
+}
+
+<style>
+  .plist {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+    gap: var(--space-8) var(--space-5);
+  }
+  .plist.is-compact {
+    gap: var(--space-3);
+  }
+  .plist-empty {
+    padding: var(--space-6);
+    border-radius: var(--radius-lg);
+    background: var(--card);
+    border: 1px solid var(--line);
+    color: var(--ink-2);
+    max-width: none;
+  }
+</style>

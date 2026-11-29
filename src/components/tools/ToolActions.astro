@@ -1,0 +1,12 @@
+---
+/** The two buttons under every tool form: fill in an example, and clear. */
+interface Props {
+  example?: string;
+}
+const { example = 'Try an example' } = Astro.props;
+---
+
+<div class="tool-actions">
+  <button type="button" class="btn btn-secondary" data-fill>{example}</button>
+  <button type="reset" class="btn btn-quiet">Clear</button>
+</div>

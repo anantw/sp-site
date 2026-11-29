@@ -1,0 +1,28 @@
+---
+/** The frame for a marketing page: the site layout, a page heading, then the page's sections. */
+import '@/styles/prose.css';
+import '@/styles/pages.css';
+import BaseLayout from './BaseLayout.astro';
+import PageHead from '@/components/site/PageHead.astro';
+
+interface Props {
+  /** Browser tab and search result title. */
+  title: string;
+  description: string;
+  /** The visible page heading. Defaults to `title`. */
+  heading?: string;
+  eyebrow?: string;
+  lede?: string;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown>[];
+}
+const { title, description, heading = title, eyebrow, lede, noindex = false, jsonLd } = Astro.props;
+---
+
+<BaseLayout title={title} description={description} noindex={noindex} jsonLd={jsonLd} searchable={!noindex}>
+  <PageHead eyebrow={eyebrow} heading={heading} lede={lede}>
+    <slot name="actions" />
+    {Astro.slots.has('art') && <slot name="art" slot="art" />}
+  </PageHead>
+  <slot />
+</BaseLayout>

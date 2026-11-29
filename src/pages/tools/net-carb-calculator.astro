@@ -1,0 +1,85 @@
+---
+/** Net carb calculator: total carbohydrate minus fiber, with a note on sugar alcohols. */
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import Field from '@/components/tools/Field.astro';
+import ToolActions from '@/components/tools/ToolActions.astro';
+import { getLibrary, urlFor } from '@/lib/library';
+
+// Link to the guide only once it is published.
+const guide = (await getLibrary()).find((p) => p.id === 'what-are-net-carbs');
+---
+
+<ToolLayout
+  tool="net-carbs"
+  description="Free net carb calculator. Type the total carbohydrate and fiber from a Nutrition Facts label and see the net carbs for the amount you plan to eat."
+  lede="Type two numbers from the Nutrition Facts label. The answer shows as you type."
+>
+  <Fragment slot="tool">
+    <form class="tool-form" data-tool="net" novalidate>
+      <div class="tool-fields">
+        <Field id="net-total" name="total" label="Total carbohydrate" unit="g" example="37" hint="Per serving, from the label" />
+        <Field id="net-fiber" name="fiber" label="Dietary fiber" unit="g" example="4" hint="Per serving" />
+        <Field id="net-alcohols" name="alcohols" label="Sugar alcohols" unit="g" example="" hint="Only if the label lists them" />
+        <Field id="net-servings" name="servings" label="Servings you will eat" example="1" placeholder="1" hint="1 if left empty. Fractions work: 1/2" />
+      </div>
+      <ToolActions />
+    </form>
+    <div class="tool-out" data-out="net" data-state="empty" role="status">
+      <p class="tool-sub">Type the total carbohydrate from the label to begin.</p>
+    </div>
+  </Fragment>
+
+  <h2>How it works</h2>
+  <p><strong>Net carbs = total carbohydrate − dietary fiber.</strong></p>
+  <p>
+    Both numbers are on the Nutrition Facts label, per serving. If you plan to eat more or less than one serving, the
+    tool multiplies for you.
+  </p>
+  <h2>Good to know</h2>
+  <ul>
+    <li>
+      “Net carbs” has no legal definition in the US, so a number on the front of a pack may be counted another way.
+      The <a href="https://diabetes.org/food-nutrition/understanding-carbs/get-to-know-carbs" rel="noopener">American Diabetes Association</a>{' '}
+      suggests looking at the total carbohydrate on the label first.
+    </li>
+    <li>
+      Sugar alcohols are counted in different ways. The{' '}
+      <a href="https://dtc.ucsf.edu/living-with-diabetes/diet-and-nutrition/understanding-carbohydrates/counting-carbohydrates/learning-to-read-labels/counting-sugar-alcohols/" rel="noopener">UCSF Diabetes Teaching Center</a>{' '}
+      teaches counting half of the sugar alcohol grams. If you fill in that box, the tool shows that figure as well.
+    </li>
+    <li>One carb choice is about 15 g of carbohydrate.</li>
+  </ul>
+  {guide && <p><a href={urlFor(guide)}>Read the guide: {guide.data.title}</a></p>}
+</ToolLayout>
+
+<script>
+  import { show, carbChoices } from '@/lib/tools';
+  import { setUpTool, el } from '@/lib/tool-dom';
+
+  setUpTool('net', (v) => {
+    if (v.total === null) return { state: 'empty', nodes: [el('p', 'tool-sub', 'Type the total carbohydrate from the label to begin.')] };
+    const total = v.total;
+    const fiber = v.fiber ?? 0;
+    const alcohols = v.alcohols ?? 0;
+    const servings = v.servings ?? 1;
+    if (fiber > total) return { state: 'msg', nodes: [el('p', 'tool-msg', 'Fiber can’t be more than total carbohydrate. Please check the label.')] };
+    if (alcohols > total - fiber) return { state: 'msg', nodes: [el('p', 'tool-msg', 'Fiber and sugar alcohols together can’t be more than total carbohydrate. Please check the label.')] };
+    if (servings === 0) return { state: 'msg', nodes: [el('p', 'tool-msg', 'Servings must be more than 0.')] };
+
+    const perServing = total - fiber;
+    const net = perServing * servings;
+    const many = servings !== 1;
+    const nodes: Node[] = [
+      el('p', 'tool-out-label', many ? `Net carbs in ${show(servings, 2)} servings` : 'Net carbs in 1 serving'),
+      el('p', 'tool-big', [`${show(net)}`, el('small', '', 'g')]),
+      el('p', 'tool-line', `${show(total)} g total carbohydrate − ${show(fiber)} g fiber = ${show(perServing)} g${many ? ` per serving. Times ${show(servings, 2)} servings, that is ${show(net)} g.` : '.'}`),
+      el('p', 'tool-sub', `That is about ${carbChoices(net)} carb ${carbChoices(net) === '1' ? 'choice' : 'choices'}. One choice is about 15 g.`),
+    ];
+    if (alcohols > 0) {
+      nodes.push(
+        el('p', 'tool-extra', `This label lists ${show(alcohols)} g of sugar alcohols. Counting half of them, as some diabetes centers teach, would give ${show((perServing - alcohols / 2) * servings)} g. Ask your care team which way to count.`),
+      );
+    }
+    return { state: 'ok', nodes };
+  });
+</script>

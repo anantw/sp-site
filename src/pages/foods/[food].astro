@@ -1,0 +1,191 @@
+---
+/**
+ * One page per food, generated from src/data/foods/<slug>.json.
+ * A page with no notes or no swaps of its own is kept out of search engines automatically,
+ * so thin pages never reach Google.
+ */
+import LibraryLayout from '@/layouts/LibraryLayout.astro';
+import CoverArt from '@/components/illustrations/CoverArt.astro';
+import GLTier from '@/components/mdx/GLTier.astro';
+import Swap from '@/components/mdx/Swap.astro';
+import Sources from '@/components/mdx/Sources.astro';
+import AppCard from '@/components/mdx/AppCard.astro';
+import { getFoods, glycemicLoad, glTier, formatDate, type Food } from '@/lib/library';
+
+export async function getStaticPaths() {
+  return (await getFoods()).map((food) => ({ params: { food: food.id }, props: { food } }));
+}
+const { food } = Astro.props as { food: Food };
+const d = food.data;
+const round = (n: number) => Math.round(n * 10) / 10;
+const rows = d.portions.map((p) => {
+  const net = round(Math.max(0, p.carbs - p.fiber));
+  const gl = d.gi ? glycemicLoad(d.gi.value, net) : undefined;
+  return { ...p, net, gl };
+});
+const targets = [
+  { g: 15, label: 'a 15 g snack target' },
+  { g: 30, label: 'a 30 g meal target' },
+  { g: 45, label: 'a 45 g meal target' },
+  { g: 60, label: 'a 60 g meal target' },
+];
+const fits = targets.map((t) => ({ ...t, portion: [...rows].reverse().find((r) => r.net <= t.g) }));
+const thin = d.notes.length === 0 || d.swaps.length === 0;
+const usual = rows[Math.min(1, rows.length - 1)]!;
+---
+
+<LibraryLayout
+  title={`${d.name}: carbs, net carbs and portions`}
+  description={d.description}
+  crumbs={[{ label: 'Library', href: '/learn/' }, { label: 'Foods', href: '/foods/' }, { label: d.name }]}
+  noindex={thin}
+  draft={d.draft}
+  image={`/og/foods/${food.id}.png`}
+  searchable
+>
+  <article class="food">
+    <header class="food-head">
+      <div>
+        <p class="eyebrow">Food</p>
+        <h1>{d.name}</h1>
+        <p class="lede">
+          {usual.label} has <span class="tnum">{usual.carbs} g</span> of carbs and <span class="tnum">{usual.fiber} g</span> of fiber, so
+          <span class="tnum">{usual.net} g</span> of net carbs.
+        </p>
+        {usual.gl !== undefined && <p><GLTier value={usual.gl} /> <span class="small muted">for {usual.label.toLowerCase()}</span></p>}
+        <p class="small muted">Updated <time datetime={d.updatedAt.toISOString().slice(0, 10)}>{formatDate(d.updatedAt)}</time></p>
+      </div>
+      <CoverArt category={d.coverCategory} seed={`food-${food.id}`} />
+    </header>
+
+    <section aria-labelledby="portions-h">
+      <h2 id="portions-h">Carbs by portion</h2>
+      <div class="table-wrap" tabindex="0" role="region" aria-label={`Carbs in ${d.name} by portion`}>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Portion</th>
+              <th scope="col" class="num">Weight</th>
+              <th scope="col" class="num">Carbs</th>
+              <th scope="col" class="num">Fiber</th>
+              <th scope="col" class="num">Net carbs</th>
+              {d.gi && <th scope="col">Glycemic load</th>}
+            </tr>
+          </thead>
+          <tbody>
+            {
+              rows.map((r) => (
+                <tr>
+                  <th scope="row">{r.label}</th>
+                  <td class="num">{r.grams} g</td>
+                  <td class="num">{r.carbs} g</td>
+                  <td class="num">{r.fiber} g</td>
+                  <td class="num">{r.net} g</td>
+                  {r.gl !== undefined && <td>{r.gl} · {glTier(r.gl)}</td>}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      {d.gi && <p class="small muted">Glycemic load is an estimate: glycemic index {d.gi.value} × net carbs ÷ 100. {d.gi.note} Low is 10 or less, medium is 11 to 19, high is 20 or more.</p>}
+    </section>
+
+    <section aria-labelledby="fits-h">
+      <h2 id="fits-h">Which portion fits which target</h2>
+      <ul class="food-fits">
+        {
+          fits.map((f) => (
+            <li>
+              <span class="food-fit-target">For {f.label}</span>
+              <span class="food-fit-answer">{f.portion ? `${f.portion.label} fits (${f.portion.net} g net carbs)` : 'None of the portions above fits. Try a smaller amount.'}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="small muted">These targets are examples. Your care team sets yours.</p>
+    </section>
+
+    {
+      d.notes.length > 0 && (
+        <section aria-labelledby="notes-h" class="prose">
+          <h2 id="notes-h">Good to know</h2>
+          <ul>{d.notes.map((n) => <li>{n}</li>)}</ul>
+        </section>
+      )
+    }
+
+    {
+      d.swaps.length > 0 && (
+        <section aria-labelledby="swaps-h">
+          <h2 id="swaps-h">Alternatives</h2>
+          {d.swaps.map((s) => <Swap from={d.name.toLowerCase()} to={s.to} why={s.why} />)}
+        </section>
+      )
+    }
+
+    <Sources items={d.sources} />
+    <div class="no-print"><AppCard line={`Scanning a packaged food made with ${d.name.toLowerCase()}? Sopiva shows how a portion fits your own carb target.`} /></div>
+  </article>
+</LibraryLayout>
+
+<style>
+  .food {
+    max-width: 900px;
+    display: grid;
+    gap: var(--space-8);
+  }
+  .food-head {
+    display: grid;
+    gap: var(--space-5);
+    align-items: center;
+    padding-top: var(--space-4);
+  }
+  .food-head > div {
+    display: grid;
+    gap: var(--space-3);
+  }
+  .food-head :global(.cover-art) {
+    border: 1px solid var(--line);
+  }
+  .food section {
+    display: grid;
+    gap: var(--space-3);
+  }
+  .food h2 {
+    font-size: var(--text-h3);
+  }
+  .food :global(.table-wrap) {
+    margin-block: 0;
+  }
+  .food-fits {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-2);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  }
+  .food-fits li {
+    display: grid;
+    gap: 2px;
+    padding: var(--space-4);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+  }
+  .food-fit-target {
+    font-size: var(--text-small);
+    color: var(--ink-2);
+    font-weight: 600;
+  }
+  .food-fit-answer {
+    font-weight: 600;
+    color: var(--forest);
+  }
+  @media (min-width: 760px) {
+    .food-head {
+      grid-template-columns: minmax(0, 1fr) 360px;
+    }
+  }
+</style>

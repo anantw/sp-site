@@ -1,0 +1,47 @@
+---
+/**
+ * <CarbTable caption="Carbs in common breakfast foods"
+ *   rows={[{ food: 'Cooked oatmeal', portion: '1 cup', carbs: 28, fiber: 4 }]} />
+ * Net carbs are worked out when every row has fiber.
+ */
+interface Row {
+  food: string;
+  portion: string;
+  carbs: number;
+  fiber?: number;
+}
+interface Props {
+  rows: Row[];
+  caption?: string;
+}
+const { rows, caption } = Astro.props;
+const withFiber = rows.every((r) => r.fiber !== undefined);
+---
+
+<div class="table-wrap" tabindex="0" role={caption ? 'region' : 'group'} aria-label={caption ?? 'Carbohydrate table'}>
+  <table>
+    {caption && <caption>{caption}</caption>}
+    <thead>
+      <tr>
+        <th scope="col">Food</th>
+        <th scope="col">Portion</th>
+        <th scope="col" class="num">Carbs</th>
+        {withFiber && <th scope="col" class="num">Fiber</th>}
+        {withFiber && <th scope="col" class="num">Net carbs</th>}
+      </tr>
+    </thead>
+    <tbody>
+      {
+        rows.map((r) => (
+          <tr>
+            <th scope="row">{r.food}</th>
+            <td>{r.portion}</td>
+            <td class="num">{r.carbs} g</td>
+            {withFiber && <td class="num">{r.fiber} g</td>}
+            {withFiber && <td class="num">{Math.max(0, Math.round((r.carbs - (r.fiber ?? 0)) * 10) / 10)} g</td>}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>

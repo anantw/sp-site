@@ -1,0 +1,100 @@
+---
+/** About: what the name means and why "just right" beats "good vs bad". */
+import PageLayout from '@/layouts/PageLayout.astro';
+import Wordmark from '@/components/brand/Wordmark.astro';
+import Illustration from '@/components/illustrations/Illustration.astro';
+import CtaBand from '@/components/site/CtaBand.astro';
+import { site } from '@/config/site';
+---
+
+<PageLayout
+  title="About Sopiva"
+  description="Sopiva is Finnish for “just right.” Why we built a food scanner that never calls a food good or bad, and shows the portion that fits you instead."
+  eyebrow="Our story"
+  heading="Sopiva is Finnish for “just right.”"
+  lede="Scan any food and see if it’s just right for you: your target, your portion, your meal."
+>
+  <Fragment slot="art">
+    <div class="about-mark"><Wordmark width="min(60vw, 240px)" tagline animated /></div>
+  </Fragment>
+
+  <section class="band section" aria-labelledby="name-h">
+    <div class="wrap about-two">
+      <div class="prose">
+        <h2 id="name-h">The name</h2>
+        <p>
+          In Finnish, <strong lang="fi">sopiva</strong> means suitable, fitting, just right. You say it <strong>so-PEE-va</strong>.
+        </p>
+        <p>
+          We chose it because it describes the one thing the app does. It does not tell you a food is good. It does
+          not tell you a food is bad. It tells you whether a portion is the right size for you.
+        </p>
+      </div>
+      <div class="about-art" data-rise><Illustration name="cup" label="½" fill={0.5} size="min(100%, 220px)" /></div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="why-h">
+    <div class="wrap">
+      <div class="prose">
+        <h2 id="why-h">Why “just right” beats “good or bad”</h2>
+        <p>
+          Many food apps hand out a score. Green is good, red is bad, and the food is judged the same way for everyone
+          who scans it.
+        </p>
+        <p>
+          That is not how carbs work for a person. Half a cup of cereal can fit one person’s breakfast and be too much
+          for another. The same person may have one target for a snack and another for dinner. The food did not change. The person and the
+          portion did.
+        </p>
+        <p>So Sopiva starts from three ideas:</p>
+        <ul>
+          <li><strong>Your target.</strong> You set a carb target for meals and snacks, ideally with your care team. Every result is measured against it.</li>
+          <li><strong>Your portion.</strong> Tap ¼ cup, ½ cup or 1 cup and watch the answer change. Often the food fits. It is the amount that needs a look.</li>
+          <li><strong>No blame.</strong> No food is off limits here, and no brand gets a grade. When a portion doesn’t fit, the app shows one that does, or an alternative.</li>
+        </ul>
+        <p>
+          You can read exactly how a result is worked out on <a href="/how-we-rate/">How we rate</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band section sec-tight" aria-labelledby="who-h">
+    <div class="wrap">
+      <div class="prose">
+        <h2 id="who-h">Who makes Sopiva</h2>
+        <p>
+          Sopiva is published by <a href={site.company.url} rel="noopener">{site.publisher}</a>. It is an iPhone app for the US, made for adults with type 2 diabetes
+          or prediabetes, for people who shop for a family member, and for anyone counting carbs.
+        </p>
+        {/* TODO(owner): add a short note here about who you are and why you built Sopiva. Real names and real experience only. */}
+        <p>
+          Questions, corrections and ideas are welcome at <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand link={{ href: '/how-it-works/', label: 'See how it works' }} />
+</PageLayout>
+
+<style>
+  .about-mark {
+    padding: var(--space-6);
+  }
+  .about-two {
+    display: grid;
+    gap: var(--space-8);
+    align-items: center;
+  }
+  .about-art {
+    display: grid;
+    place-items: center;
+  }
+  @media (min-width: 860px) {
+    .about-two {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.6fr);
+    }
+  }
+</style>

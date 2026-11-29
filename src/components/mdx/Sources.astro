@@ -1,0 +1,73 @@
+---
+/** Numbered, linked sources. The page renders the frontmatter `sources` with this at the end of every piece. */
+interface Source {
+  title: string;
+  url: string;
+  publisher: string;
+  year?: number;
+}
+interface Props {
+  items: Source[];
+  title?: string;
+}
+const { items, title = 'Sources' } = Astro.props;
+---
+
+{
+  items.length > 0 && (
+    <section class="sources" aria-labelledby="sources-h">
+      <h2 id="sources-h">{title}</h2>
+      <ol>
+        {items.map((s) => (
+          <li>
+            <a href={s.url} rel="noopener">{s.title}</a>
+            <span class="sources-meta">
+              {s.publisher}{s.year ? `, ${s.year}` : ''}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+
+<style>
+  .sources {
+    margin-top: var(--space-10);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--line);
+  }
+  h2 {
+    font-size: var(--text-h3);
+    line-height: 1.25;
+    margin-bottom: var(--space-4);
+  }
+  ol {
+    margin: 0;
+    padding-left: 1.4em;
+    display: grid;
+    gap: var(--space-3);
+    font-size: 1.0625rem;
+    line-height: 1.45;
+  }
+  li::marker {
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+  a {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .sources-meta {
+    display: block;
+    color: var(--ink-2);
+    font-size: var(--text-small);
+  }
+  @media print {
+    a::after {
+      content: ' (' attr(href) ')';
+      font-weight: 400;
+      font-size: 0.8em;
+    }
+  }
+</style>

@@ -1,0 +1,25 @@
+---
+/** App icon: a cream S with the sun dot on the forest gradient. */
+import { ICON_S, ICON_DOT, ICON_STROKE } from './outlines';
+import { uid } from '@/components/uid';
+interface Props {
+  size?: number;
+  /** Round the corners like iOS does. Use false for a square export. */
+  rounded?: boolean;
+  class?: string;
+}
+const { size = 96, rounded = true, class: cls } = Astro.props;
+const id = uid('icon-g');
+---
+
+<svg class={cls} width={size} height={size} viewBox="0 0 1024 1024" role="img" aria-label="Sopiva app icon">
+  <defs>
+    <radialGradient id={id} cx="30%" cy="22%" r="90%">
+      <stop offset="0" stop-color="#1F6B43"></stop>
+      <stop offset="1" stop-color="#0F3A24"></stop>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" rx={rounded ? 229 : 0} fill={`url(#${id})`}></rect>
+  <path d={ICON_S} fill="#FBF6EC" stroke="#FBF6EC" stroke-width={ICON_STROKE} stroke-linejoin="round"></path>
+  <circle cx={ICON_DOT.cx} cy={ICON_DOT.cy} r={ICON_DOT.r} fill="#F2A33A"></circle>
+</svg>

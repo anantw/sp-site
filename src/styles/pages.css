@@ -1,0 +1,124 @@
+/* Shared pieces for the marketing pages. Colours and type come from tokens.css only. */
+
+/* A white band between cream sections. */
+.band {
+  background: var(--card);
+  border-block: 1px solid var(--line);
+}
+.sec-head {
+  display: grid;
+  gap: var(--space-3);
+  margin-bottom: var(--space-8);
+  max-width: 44rem;
+}
+.sec-tight {
+  padding-block: clamp(32px, 6vw, 64px);
+}
+.measure {
+  max-width: 46rem;
+}
+
+/* Status of a feature. The words carry the meaning; the fill is only a second cue. */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  font: 600 var(--text-label) / 1.4 var(--font-text);
+  white-space: nowrap;
+}
+.status-live {
+  background: var(--forest-tint);
+  color: var(--forest);
+}
+.status-coming {
+  background: var(--card);
+  color: var(--ink-2);
+  border: 1.5px dashed var(--ink-3);
+}
+
+/* A list of plain facts with a check beside each. */
+.checks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+.checks li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-3);
+  line-height: 1.5;
+}
+.checks svg {
+  color: var(--forest-mid);
+  margin-top: 4px;
+}
+
+/* Cards in a responsive grid. */
+.card-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+}
+.card-grid > li,
+.card-grid > div {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+}
+.band .card-grid > li,
+.band .card-grid > div {
+  background: var(--cream);
+}
+.card-grid h3 {
+  font-size: var(--text-h4);
+  line-height: 1.3;
+}
+.card-grid p {
+  color: var(--ink-2);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+/* A round tinted holder for an icon. */
+.icon-disc {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-md);
+  background: var(--forest-tint);
+  color: var(--forest);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+/* A notice that a page is still a draft. */
+.draft-note {
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-md);
+  background: var(--sun-tint);
+  font-size: 1rem;
+  line-height: 1.5;
+  max-width: none;
+}
+
+/* Placeholder the owner still has to fill in. Loud on purpose, so it cannot ship unnoticed. */
+.todo {
+  padding: var(--space-3) var(--space-4);
+  border: 2px dashed var(--ink-3);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+}

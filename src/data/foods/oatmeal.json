@@ -1,0 +1,29 @@
+{
+  "name": "Oatmeal (cooked rolled oats)",
+  "description": "Carbs, fiber and net carbs in cooked oatmeal by the half cup and the cup, with glycemic load and the portion that fits common carb targets.",
+  "icon": "cereal",
+  "coverCategory": "breakfast",
+  "updatedAt": "2026-11-29",
+  "draft": true,
+  "portions": [
+    { "label": "½ cup cooked", "grams": 117, "carbs": 14, "fiber": 2 },
+    { "label": "1 cup cooked", "grams": 234, "carbs": 28, "fiber": 4 },
+    { "label": "1½ cups cooked", "grams": 351, "carbs": 42, "fiber": 6 }
+  ],
+  "gi": { "value": 55, "note": "The GI is the average for porridge made from rolled oats in the 2008 international tables." },
+  "notes": [
+    "Oats swell as they cook. About ½ cup of dry rolled oats makes about 1 cup of cooked oatmeal.",
+    "These numbers are for oats cooked in water. Cooking them in milk adds the milk's carbs, about 12 g for each cup of milk.",
+    "Flavored instant packets often have added sugars. Check the Added Sugars line on the label.",
+    "Toppings count too. Two tablespoons of raisins add about 15 g of carbs."
+  ],
+  "swaps": [
+    { "to": "½ cup of oatmeal with a boiled egg", "why": "Half the carbs of a full cup, with protein from the egg." },
+    { "to": "Plain Greek yogurt with berries and a spoonful of oats", "why": "You keep the taste of oats with fewer carbs in the bowl." }
+  ],
+  "sources": [
+    { "title": "FoodData Central", "url": "https://fdc.nal.usda.gov/", "publisher": "U.S. Department of Agriculture" },
+    { "title": "International Tables of Glycemic Index and Glycemic Load Values: 2008", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2584181/", "publisher": "Diabetes Care", "year": 2008 },
+    { "title": "Carb Choices", "url": "https://www.cdc.gov/diabetes/healthy-eating/carbohydrate-lists-starchy-foods.html", "publisher": "Centers for Disease Control and Prevention", "year": 2024 }
+  ]
+}

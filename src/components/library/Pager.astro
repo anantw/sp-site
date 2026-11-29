@@ -1,0 +1,35 @@
+---
+/** Previous and next links for paginated lists. */
+interface Props {
+  page: { currentPage: number; lastPage: number; url: { prev?: string; next?: string } };
+}
+const { page } = Astro.props;
+---
+
+{
+  page.lastPage > 1 && (
+    <nav class="pager" aria-label="Pages">
+      {page.url.prev ? <a class="btn btn-secondary" href={page.url.prev} rel="prev">Newer</a> : <span />}
+      <span class="tnum">Page {page.currentPage} of {page.lastPage}</span>
+      {page.url.next ? <a class="btn btn-secondary" href={page.url.next} rel="next">Older</a> : <span />}
+    </nav>
+  )
+}
+
+<style>
+  .pager {
+    margin-top: var(--space-10);
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: var(--space-4);
+    color: var(--ink-2);
+    font-weight: 600;
+  }
+  .pager > :last-child {
+    justify-self: end;
+  }
+  .pager > :first-child {
+    justify-self: start;
+  }
+</style>

@@ -1,0 +1,534 @@
+---
+/**
+ * A drawing of the app's result screen, 390 x 844, for use inside <PhoneFrame>.
+ * It follows the approved result boards: personal grade, portion guide in household
+ * units, one banner, two score cards. Sample foods only, never a real brand.
+ *
+ * This is the only kind of place where the app's verdict colours may appear on the site.
+ *
+ * For the scroll scene, pass `from` (the portion shown first). The markup always renders
+ * the final state (`selected`), so the drawing is complete with no script at all; the
+ * scene script moves it back to `from` and plays forward.
+ */
+import Illustration from '@/components/illustrations/Illustration.astro';
+import { ICONS } from '@/components/illustrations/kit';
+
+export interface Portion {
+  label: string;
+  net: number;
+  note: string;
+}
+interface Props {
+  grade?: 'good' | 'fair';
+  product: string;
+  meta: string;
+  sentence?: string;
+  occasion?: string;
+  target?: number;
+  portions: readonly Portion[];
+  /** Index of the portion shown. */
+  selected?: number;
+  /** Index of the portion the scroll scene starts from. */
+  from?: number;
+  glycemicLoad?: 'Low' | 'Medium' | 'High';
+  labelCheck?: string;
+}
+const {
+  grade = 'good',
+  product,
+  meta,
+  occasion = 'breakfast',
+  target = 45,
+  portions,
+  selected = 1,
+  from,
+  glycemicLoad = 'Low',
+  labelCheck = 'No flags',
+} = Astro.props;
+
+const cur = portions[selected]!;
+const start = from !== undefined ? portions[from]! : undefined;
+const pctOf = (net: number) => Math.round((net / target) * 100);
+const fitsLabel = [...portions].reverse().find((p) => p.net <= target)?.label;
+const sentence =
+  Astro.props.sentence ?? (grade === 'good' ? `This fits your ${occasion} carb target.` : `${fitsLabel} fits your ${occasion} target.`);
+const title = grade === 'good' ? ['Good', 'for you'] : ['Fair', 'for you'];
+// Good: the cup shows the portion picked, as on the approved board. Fair: the largest portion that fits.
+const cupLabel = (grade === 'good' ? cur.label : (fitsLabel ?? cur.label)).replace(' cup', '');
+const cupFill = cupLabel === '¼' ? 0.25 : cupLabel === '½' ? 0.5 : 0.9;
+const leaves = (net: number) => `Leaves ${target - net} g for the rest of your ${occasion}`;
+const i = (d: string, size = 22, sw = 2) =>
+  `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+---
+
+<div
+  class:list={['rs', `rs-${grade}`]}
+  data-state="fit"
+  data-sel={selected}
+  data-final-sel={selected}
+  data-from-sel={from}
+  data-net={cur.net}
+  data-from-net={start?.net}
+  data-target={target}
+>
+  <div class="rs-head">
+    <div class="rs-art"><Illustration name="cup" tone="dark" label={cupLabel} fill={cupFill} size={200} sun={false} /></div>
+    <div class="rs-nav">
+      <span class="rs-ib" set:html={i('<path d="M15 5l-7 7 7 7"/>')} />
+      <span class="rs-navt">Scan result</span>
+      <span class="rs-nav-r">
+        <span class="rs-ib" set:html={i('<path d="M7 4h10v16l-5-4-5 4z"/>')} />
+        <span class="rs-ib" set:html={i('<path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/>')} />
+      </span>
+    </div>
+    <span class="rs-who">Type 2 diabetes <Fragment set:html={i('<path d="M6 9l6 6 6-6"/>', 14, 2.5)} /></span>
+    <div class="rs-verdict">
+      <span class="rs-badge" set:html={i(grade === 'good' ? ICONS.check : ICONS.cereal, 30, grade === 'good' ? 3 : 2.2)} />
+      <span class="rs-title">{title[0]}<br />{title[1]}</span>
+    </div>
+    <p class="rs-sentence">{sentence}</p>
+    <span class="rs-why"><Fragment set:html={i(ICONS.info, 18, 2)} /> Why this grade</span>
+  </div>
+
+  <div class="rs-sheet">
+    <div>
+      <div class="rs-name">{product}</div>
+      <div class="rs-meta">{meta}</div>
+    </div>
+
+    <div class="rs-card rs-portion">
+      <div class="rs-ptitle">How much can I have?</div>
+      <div class="rs-psub">Your {occasion} target: {target} g net carbs</div>
+      <div class="rs-gauge-clip">
+        <div class="rs-gauge" data-rs="gauge" style={`--pct:${Math.min(100, pctOf(cur.net)) / 2}%`}>
+          <div class="rs-gauge-in">
+            <div class="rs-big"><span data-rs="net">{cur.net}</span> g</div>
+            <div class="rs-pct"><span data-rs="pct">{pctOf(cur.net)}</span>% of target</div>
+          </div>
+        </div>
+      </div>
+      <div class="rs-pbtns">
+        {
+          portions.map((p, n) => (
+            <span class="rs-pbtn" data-i={n}>
+              <span class="rs-pl">{p.label}</span>
+              <span class="rs-pc">{p.net} g</span>
+            </span>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="rs-banners">
+      <div class="rs-banner rs-banner-fit">
+        <span class="rs-bicon" set:html={i(grade === 'good' ? ICONS.plant : ICONS.cereal, 22, 2)} />
+        <div>
+          <div class="rs-btitle">{leaves(cur.net)}</div>
+          <div class="rs-bnote">{cur.note}</div>
+        </div>
+      </div>
+      {
+        start && (
+          <div class="rs-banner rs-banner-over">
+            <span class="rs-bicon" set:html={i(ICONS.over, 22, 2.2)} />
+            <div>
+              <div class="rs-btitle">Over your target by {start.net - target} g</div>
+              <div class="rs-bnote">
+                {start.note} {fitsLabel} fits.
+              </div>
+            </div>
+          </div>
+        )
+      }
+    </div>
+
+    <div class="rs-scores">
+      <div class="rs-card rs-score">
+        <span class="rs-sicon" set:html={i(ICONS.drinks, 26, 2)} />
+        <div>
+          <div class="rs-slabel">Glycemic load <span class="rs-tag">Estimated</span></div>
+          <div class="rs-sval">{glycemicLoad}</div>
+        </div>
+      </div>
+      <div class="rs-card rs-score">
+        <span class="rs-sicon" set:html={i(ICONS.plant, 26, 2)} />
+        <div>
+          <div class="rs-slabel">Label check</div>
+          <div class="rs-sval">{labelCheck}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rs-bar">
+    <span class="rs-scan" set:html={i(ICONS.barcode, 26, 2)} />
+    <span class="rs-add">
+      <span class="rs-add-fit">Add {cur.label} to {occasion}</span>
+      {start && <span class="rs-add-over">Add {start.label} to {occasion}</span>}
+    </span>
+  </div>
+</div>
+
+<style>
+  .rs {
+    /* App colours. Scoped to this drawing on purpose. */
+    --h1: #123f29;
+    --h2: #14482e;
+    --badge: #8fd96b;
+    --badge-ink: #14482e;
+    --acc: #1e7a3c;
+    --gauge: #1e7a3c;
+    --fit-bg: #e7f3e4;
+    --fit-c: #14482e;
+    position: relative;
+    width: 390px;
+    height: 844px;
+    overflow: hidden;
+    background: #fbf6ec;
+    color: #1b2420;
+    font: 400 15px/20px var(--font-text);
+    text-align: left;
+  }
+  .rs-fair {
+    --h1: #6f3f0e;
+    --h2: #8b5316;
+    --badge: #ffc24a;
+    --badge-ink: #5a3200;
+    --acc: #8a4b00;
+    --gauge: #e0931f;
+    --fit-bg: #fff1d6;
+    --fit-c: #6b3a00;
+  }
+  .rs[data-state='over'] {
+    --gauge: #b3261e;
+  }
+  .rs :global(svg) {
+    display: block;
+  }
+  .rs-head {
+    position: relative;
+    height: 356px;
+    padding: 46px 12px 0;
+    background: linear-gradient(180deg, var(--h1), var(--h2));
+    color: #fff;
+  }
+  .rs-art {
+    position: absolute;
+    right: 0;
+    bottom: 34px;
+    width: 200px;
+    height: 200px;
+  }
+  .rs-nav {
+    position: relative;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .rs-nav-r {
+    display: flex;
+  }
+  .rs-ib {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .rs-navt {
+    font: 600 17px/1 var(--font-display);
+  }
+  .rs-who {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    margin: 2px 0 0 4px;
+    padding: 0 14px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.18);
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .rs-verdict {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 12px 0 0 4px;
+  }
+  .rs-badge {
+    width: 56px;
+    height: 56px;
+    border-radius: 28px;
+    background: var(--badge);
+    color: var(--badge-ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .rs-title {
+    font: 600 30px/31px var(--font-display);
+  }
+  .rs-sentence {
+    position: relative;
+    margin: 10px 0 0 4px;
+    max-width: 196px;
+    font-weight: 600;
+    font-size: 15px;
+    line-height: 21px;
+  }
+  .rs-why {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    margin: 10px 0 0 4px;
+    padding: 0 12px 0 8px;
+    border: 1.5px solid rgba(255, 255, 255, 0.75);
+    border-radius: 16px;
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .rs-sheet {
+    position: relative;
+    margin-top: -28px;
+    padding: 20px 16px 16px;
+    border-radius: 28px 28px 0 0;
+    background: #fbf6ec;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .rs-name {
+    font: 600 22px/26px var(--font-display);
+  }
+  .rs-meta {
+    margin-top: 4px;
+    font-size: 13px;
+    line-height: 18px;
+    color: #4d5650;
+  }
+  .rs-card {
+    background: #fff;
+    border: 1px solid #efe7d8;
+    border-radius: 22px;
+  }
+  .rs-portion {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .rs-ptitle {
+    align-self: stretch;
+    font: 600 18px/24px var(--font-display);
+  }
+  .rs-psub {
+    align-self: stretch;
+    font-size: 13px;
+    color: #4d5650;
+  }
+  .rs-gauge-clip {
+    width: 200px;
+    height: 100px;
+    overflow: hidden;
+    margin: 12px 0;
+  }
+  .rs-gauge {
+    width: 200px;
+    height: 200px;
+    border-radius: 100px;
+    background: conic-gradient(from 270deg, var(--gauge) 0 var(--pct), #efe7d8 var(--pct) 50%, transparent 50% 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .rs-gauge-in {
+    width: 152px;
+    height: 152px;
+    border-radius: 76px;
+    background: #fff;
+    padding-top: 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .rs-big {
+    font: 600 30px/32px var(--font-display);
+    font-variant-numeric: tabular-nums;
+  }
+  .rs-pct {
+    font-size: 13px;
+    line-height: 18px;
+    color: #4d5650;
+    font-variant-numeric: tabular-nums;
+  }
+  .rs-pbtns {
+    align-self: stretch;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .rs-pbtn {
+    min-height: 56px;
+    border-radius: 16px;
+    border: 1px solid #e3dccb;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+  .rs-pl {
+    font-weight: 700;
+    font-size: 16px;
+  }
+  .rs-pc {
+    font-size: 13px;
+    color: #4d5650;
+    font-variant-numeric: tabular-nums;
+  }
+  .rs[data-sel='0'] .rs-pbtn[data-i='0'],
+  .rs[data-sel='1'] .rs-pbtn[data-i='1'],
+  .rs[data-sel='2'] .rs-pbtn[data-i='2'] {
+    background: var(--acc);
+    border-color: var(--acc);
+    color: #fff;
+  }
+  .rs[data-sel='0'] .rs-pbtn[data-i='0'] .rs-pc,
+  .rs[data-sel='1'] .rs-pbtn[data-i='1'] .rs-pc,
+  .rs[data-sel='2'] .rs-pbtn[data-i='2'] .rs-pc {
+    color: #fff;
+  }
+  .rs-banners {
+    display: grid;
+  }
+  .rs-banner {
+    grid-area: 1 / 1;
+    background: var(--fit-bg);
+    border-radius: 18px;
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: opacity 0.2s ease;
+  }
+  .rs-bicon {
+    width: 40px;
+    height: 40px;
+    border-radius: 20px;
+    background: #fff;
+    color: var(--fit-c);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .rs-btitle {
+    font: 600 17px/22px var(--font-display);
+    color: var(--fit-c);
+  }
+  .rs-bnote {
+    font-size: 14px;
+    color: #2e3a32;
+  }
+  .rs-banner-over {
+    background: #fde7e4;
+    opacity: 0;
+  }
+  .rs-banner-over .rs-btitle,
+  .rs-banner-over .rs-bicon {
+    color: #8e1f18;
+  }
+  .rs[data-state='over'] .rs-banner-over {
+    opacity: 1;
+  }
+  .rs[data-state='over'] .rs-banner-fit {
+    opacity: 0;
+  }
+  .rs-scores {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .rs-score {
+    border-radius: 18px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .rs-sicon {
+    color: var(--acc);
+  }
+  .rs-slabel {
+    font-size: 12px;
+    line-height: 16px;
+    color: #4d5650;
+  }
+  .rs-tag {
+    display: inline-block;
+    padding: 0 6px;
+    border-radius: 8px;
+    background: #f3eee2;
+    font-size: 11px;
+  }
+  .rs-sval {
+    font: 600 18px/24px var(--font-display);
+    color: var(--acc);
+  }
+  .rs-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 12px 16px 26px;
+    background: linear-gradient(180deg, rgba(251, 246, 236, 0), #fbf6ec 28%);
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .rs-scan {
+    width: 56px;
+    height: 56px;
+    border-radius: 28px;
+    border: 1px solid #e3dccb;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .rs-add {
+    flex: 1;
+    height: 56px;
+    border-radius: 28px;
+    background: var(--acc);
+    color: #fff;
+    font-weight: 700;
+    font-size: 16px;
+    display: grid;
+    place-items: center;
+  }
+  .rs-add > span {
+    grid-area: 1 / 1;
+  }
+  .rs-add-over {
+    opacity: 0;
+  }
+  .rs[data-state='over'] .rs-add-over {
+    opacity: 1;
+  }
+  .rs[data-state='over'] .rs-add-fit {
+    opacity: 0;
+  }
+</style>

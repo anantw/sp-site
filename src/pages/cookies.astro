@@ -1,0 +1,123 @@
+---
+/**
+ * Cookies and browser storage. Everything on this page is a fact about how this website is built.
+ * If you ever add a cookie, a tracker or an embedded service, list it here first.
+ */
+import LegalLayout from '@/layouts/LegalLayout.astro';
+import { site } from '@/config/site';
+
+const analytics =
+  site.analytics.provider === 'plausible' ? 'Plausible' : site.analytics.provider === 'cloudflare' ? 'Cloudflare Web Analytics' : '';
+const provider = { mailerlite: 'MailerLite', kit: 'Kit', buttondown: 'Buttondown' }[site.email.provider];
+---
+
+<LegalLayout title="Cookies" description="getsopiva.com sets no cookies. This page lists the two small things it saves in your own browser, and how to clear them.">
+  <p class="lede">This website sets no cookies.</p>
+
+  <h2 id="none">No cookies, no ad trackers</h2>
+  <ul>
+    <li>We set no cookies of our own.</li>
+    <li>We load no advertising trackers and no social media pixels.</li>
+    <li>Fonts and pictures come from this website, not from another company.</li>
+    {
+      analytics ? (
+        <li>We count page views with {analytics}. It uses no cookies and does not follow you from site to site.</li>
+      ) : (
+        <li>We run no analytics.</li>
+      )
+    }
+  </ul>
+  <p>Because nothing here needs your consent, we do not ask you to accept or reject anything.</p>
+
+  <h2 id="storage">What is saved in your browser</h2>
+  <p>
+    Two small notes are saved in your browser’s own storage, so the site can remember them on your next visit. They
+    are not cookies. They are never sent to us or to anyone else.
+  </p>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="What is saved in your browser">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Name</th>
+          <th scope="col">What it is for</th>
+          <th scope="col">Kept until</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row"><code>sopiva:read</code></th>
+          <td>The library pieces you have opened, so a learning path can show how far you have got.</td>
+          <td>You clear it</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>sopiva:notice</code></th>
+          <td>That you closed the notice at the bottom of the screen, so it does not come back.</td>
+          <td>You clear it</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="clear-row">
+    <button class="btn btn-secondary" type="button" data-clear-storage>Clear both now</button>
+    <span class="small muted" role="status" data-clear-status></span>
+  </p>
+  <noscript><p class="small muted">The button needs JavaScript. You can also clear this site’s data in your browser’s settings.</p></noscript>
+
+  <h2 id="tools">The free tools</h2>
+  <p>The calculators run inside your browser. The numbers you type are not saved and are not sent anywhere.</p>
+
+  <h2 id="others">Other companies</h2>
+  <ul>
+    <li>
+      This website is hosted on GitHub Pages. GitHub receives your IP address when your browser asks for a page, as
+      any web host does. It does not set a cookie through this site.
+    </li>
+    {
+      site.email.action && (
+        <li>
+          If you sign up for the free meal plan, the form sends your email address to {provider}. Its confirmation
+          page is on {provider}’s own website, which has its own cookie policy.
+        </li>
+      )
+    }
+    <li>Links to the App Store and to other websites take you to places with their own policies.</li>
+  </ul>
+
+  <h2 id="app">The app</h2>
+  <p>The Sopiva app does not use cookies. The <a href="/privacy/">privacy policy</a> explains what the app stores and sends.</p>
+
+  <h2 id="changes">If this changes</h2>
+  <p>
+    If we ever add a cookie, we will list it on this page first. If it is one that needs your consent, we will ask
+    before setting it.
+  </p>
+</LegalLayout>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const button = document.querySelector<HTMLButtonElement>('[data-clear-storage]');
+    const status = document.querySelector<HTMLElement>('[data-clear-status]');
+    button?.addEventListener('click', () => {
+      try {
+        localStorage.removeItem('sopiva:read');
+        localStorage.removeItem('sopiva:notice');
+        if (status) status.textContent = 'Cleared. Nothing from this site is saved in your browser now.';
+      } catch {
+        if (status) status.textContent = 'Your browser blocked this. Clear this site’s data in your browser’s settings.';
+      }
+    });
+  });
+</script>
+
+<style>
+  :global(.legal .table-wrap table) {
+    min-width: 0;
+  }
+  .clear-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-4);
+    max-width: none;
+  }
+</style>

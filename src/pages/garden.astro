@@ -1,0 +1,270 @@
+---
+/**
+ * The garden and real trees.
+ *
+ * Wording rules from the app spec, which this page follows:
+ *   - every statement about real trees says "up to";
+ *   - a tree is "funded" until the planting partner confirms it; never "planted" before that;
+ *   - no claim about what a tree does for the climate;
+ *   - nothing about a real tree ever mentions health.
+ * The real-trees part follows the feature's status in src/data/features.json:
+ * "coming" shows it as Coming soon, "live" shows it as available, "hidden" removes it.
+ *
+ * TODO(owner): before this page goes live, open the Ecologi account, check that Ecologi is happy
+ * to be named this way, and put the public profile address in `ecologiProfile` in src/config/site.ts.
+ */
+import PageLayout from '@/layouts/PageLayout.astro';
+import Illustration from '@/components/illustrations/Illustration.astro';
+import CategoryIcon from '@/components/illustrations/CategoryIcon.astro';
+import CtaBand from '@/components/site/CtaBand.astro';
+import { featureStatus } from '@/lib/features';
+import { site } from '@/config/site';
+
+const trees = featureStatus('real-trees');
+const soon = trees === 'coming';
+const liveLabel = site.appStoreLive ? 'In the app' : 'At launch';
+const stages = ['sprout', 'tree1', 'tree2', 'tree3'] as const;
+---
+
+<PageLayout
+  title={trees === 'hidden' ? 'The garden' : 'The garden and real trees'}
+  description={trees === 'hidden'
+    ? 'How leaves and garden trees work in Sopiva: a leaf for each food you check, and a garden tree for every ten leaves.'
+    : 'How leaves and garden trees work in Sopiva, and how a garden on Sopiva Plus funds real trees through Ecologi, up to four a year, each with a code you can check.'}
+  eyebrow="The garden"
+  heading="Every food you check grows something"
+  lede="Checking foods is a small habit. The garden is how Sopiva shows it adding up, with nothing to lose on a slow week."
+>
+  <Fragment slot="art">
+    <div class="g-row" role="img" aria-label="A sprout and three garden trees, each bigger than the last">
+      {stages.map((s, n) => <div class="g-tree" data-rise="grow" style={`--d:${n * 140}ms`}><Illustration name={s} backdrop={false} size="100%" /></div>)}
+    </div>
+  </Fragment>
+
+  <section class="band section" aria-labelledby="leaves-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="leaves-h">Leaves and garden trees</h2>
+        <p><span class="status status-live">{liveLabel}</span></p>
+      </div>
+      <ul class="card-grid">
+        <li>
+          <span class="icon-disc"><CategoryIcon name="plant" size={28} /></span>
+          <h3>A leaf for each food you check</h3>
+          <p>You earn one leaf for each different food you check in a day, up to 25 leaves a day.</p>
+        </li>
+        <li>
+          <span class="icon-disc"><CategoryIcon name="tree" size={28} /></span>
+          <h3>Ten leaves grow a tree</h3>
+          <p>Every ten leaves grow one tree in your garden. There is no limit on garden trees.</p>
+        </li>
+        <li>
+          <span class="icon-disc"><CategoryIcon name="check" size={28} /></span>
+          <h3>Nothing is ever taken away</h3>
+          <p>A leaf you have earned stays. There are no streaks to break, no warnings after a missed day, and no leaderboard.</p>
+        </li>
+      </ul>
+      <p class="measure g-after">
+        Leaves are free and so is the garden. A leaf is for checking a real food: the sample scans in the app’s
+        introduction and things that are not food do not earn one.
+      </p>
+    </div>
+  </section>
+
+  {
+    trees !== 'hidden' && (
+      <>
+        <section class="section" aria-labelledby="real-h">
+          <div class="wrap">
+            <div class="sec-head">
+              <h2 id="real-h">Real trees</h2>
+              <p><span class:list={['status', soon ? 'status-coming' : 'status-live']}>{soon ? 'Coming soon' : 'In the app'}</span></p>
+              <p class="lede">
+                {soon ? 'In an update after launch, a garden on Sopiva Plus will fund real trees.' : 'On Sopiva Plus, your garden funds real trees.'}{' '}
+                We pay for each one out of your plan. Your food checks are what earn it.
+              </p>
+            </div>
+            <ol class="g-steps">
+              <li>
+                <span class="g-n">50</span>
+                <div>
+                  <h3>Your 5th garden tree</h3>
+                  <p>At 50 leaves, your fifth garden tree funds your first real tree.</p>
+                </div>
+              </li>
+              <li>
+                <span class="g-n">150</span>
+                <div>
+                  <h3>Then every 15th</h3>
+                  <p>After that, every fifteenth garden tree, which is 150 leaves, funds another.</p>
+                </div>
+              </li>
+              <li>
+                <span class="g-n">4</span>
+                <div>
+                  <h3>Up to four a year</h3>
+                  <p>Up to one real tree in each quarter and up to four in a year, counted from your first payment.</p>
+                </div>
+              </li>
+            </ol>
+            <p class="measure g-after">
+              Real trees are part of Sopiva Plus. They are not earned on the free plan or during a free trial.
+            </p>
+          </div>
+        </section>
+
+        <section class="band section" aria-labelledby="check-h">
+          <div class="wrap g-two">
+            <div class="prose">
+              <h2 id="check-h">Check it yourself</h2>
+              <p>
+                A real tree is only believable if you can check it somewhere that is not ours. So every real tree gets
+                its own code, such as <strong>Garden 7K2Q</strong>.
+              </p>
+              <ul>
+                <li>The code is on your tree’s certificate in the app.</li>
+                <li>The same code appears on our public page at Ecologi, under the name {site.company.name}.</li>
+                <li>The certificate names the planting project and the date the tree was funded.</li>
+                <li>The running total of trees funded on that page is public too.</li>
+              </ul>
+              <p>
+                The code is random. It is not built from anything about you, and it never carries your name or
+                anything about your health. A certificate you share shows the tree and nothing else.
+              </p>
+              {
+                site.ecologiProfile && (
+                  <p>
+                    <a href={site.ecologiProfile} rel="noopener">See our public page at Ecologi</a>
+                  </p>
+                )
+              }
+            </div>
+            <div class="g-cert" role="img" aria-label="A sample tree certificate showing the code Garden 7K2Q">
+              <Illustration name="tree3" backdrop={false} size="min(60%, 150px)" />
+              <p class="g-cert-label">Sample certificate</p>
+              <p class="g-cert-code">Garden 7K2Q</p>
+              <p class="g-cert-line">Funded through Ecologi</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="section sec-tight" aria-labelledby="plain-h">
+          <div class="wrap">
+            <div class="prose">
+              <h2 id="plain-h">Said plainly</h2>
+              <ul>
+                <li>
+                  <strong>Funded comes before planted.</strong> When you earn a real tree the app says it is on its way.
+                  It says a tree is in the ground only after the planting partner confirms it.
+                </li>
+                <li>
+                  <strong>No one can point to your own tree.</strong> Ecologi spreads funding across planting projects,
+                  so a certificate shows the project, not a spot on a map.
+                </li>
+                <li>
+                  <strong>We fund trees. We do not plant them.</strong> The planting is done by Ecologi’s partners, and
+                  we cannot promise that any one tree survives.
+                </li>
+                <li><strong>We make no claim about the climate.</strong> We do not say that a tree offsets anything.</li>
+              </ul>
+              <h3>About Ecologi</h3>
+              <p>
+                <a href="https://ecologi.com/" rel="noopener">Ecologi</a> is a company that funds tree-planting projects
+                run by planting partners around the world. It lists the trees it funds on a public ledger, each linked
+                to a project.
+              </p>
+            </div>
+          </div>
+        </section>
+      </>
+    )
+  }
+
+  <CtaBand link={{ href: '/pricing/', label: 'See what is in Sopiva Plus' }} />
+</PageLayout>
+
+<style>
+  .g-row {
+    display: grid;
+    grid-template-columns: 0.7fr 0.8fr 1fr 1.2fr;
+    align-items: end;
+    width: min(100%, 340px);
+  }
+  .g-tree {
+    transform-origin: 50% 100%;
+    animation-delay: var(--d, 0ms);
+  }
+  .g-after {
+    margin-top: var(--space-6);
+  }
+  .sec-head .lede {
+    max-width: 40rem;
+  }
+  .g-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  }
+  .g-steps li {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: var(--space-5);
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+  }
+  .g-n {
+    font: 600 clamp(2.25rem, 1.8rem + 2vw, 3rem) / 1 var(--font-display);
+    color: var(--forest);
+    font-variant-numeric: tabular-nums;
+  }
+  .g-steps h3 {
+    font-size: var(--text-h4);
+  }
+  .g-steps p {
+    color: var(--ink-2);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    margin-top: var(--space-1);
+  }
+  .g-two {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
+    align-items: center;
+  }
+  .g-cert {
+    justify-self: center;
+    width: min(100%, 300px);
+    background: var(--cream);
+    border: 2px solid var(--forest);
+    border-radius: var(--radius-xl);
+    padding: var(--space-6) var(--space-5);
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+    text-align: center;
+  }
+  .g-cert-label {
+    font: 600 var(--text-label) / 1.3 var(--font-text);
+    color: var(--ink-2);
+  }
+  .g-cert-code {
+    font: 600 var(--text-h3) / 1.2 var(--font-display);
+    color: var(--forest);
+  }
+  .g-cert-line {
+    font-size: var(--text-small);
+    color: var(--ink-2);
+  }
+  @media (min-width: 900px) {
+    .g-two {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.6fr);
+      gap: var(--space-10);
+    }
+  }
+</style>

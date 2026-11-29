@@ -1,0 +1,38 @@
+---
+/**
+ * A drawing from the illustration kit with a caption. `alt` is required.
+ * <Figure name="cup" label="½" fill={0.5} alt="A measuring cup filled to one half" caption="Half a cup is one serving." />
+ */
+import Illustration from '@/components/illustrations/Illustration.astro';
+import type { PieceName, IconName } from '@/components/illustrations/kit';
+interface Props {
+  name: PieceName;
+  alt: string;
+  caption?: string;
+  icon?: IconName;
+  label?: string;
+  fill?: number;
+}
+const { name, alt, caption, icon, label, fill } = Astro.props;
+---
+
+<figure class="fig">
+  <Illustration name={name} icon={icon} label={label} fill={fill} alt={alt} size="min(100%, 240px)" sun={false} />
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .fig {
+    margin: var(--space-8) 0;
+    display: grid;
+    justify-items: center;
+    gap: var(--space-3);
+    break-inside: avoid;
+  }
+  figcaption {
+    font-size: var(--text-small);
+    color: var(--ink-2);
+    text-align: center;
+    max-width: 44ch;
+  }
+</style>

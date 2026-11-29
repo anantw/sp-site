@@ -1,0 +1,122 @@
+---
+/**
+ * The garden: leaves for checking foods, ten leaves grow a garden tree.
+ * Real trees follow the feature's status in features.json: "coming" says Coming soon, "live" says it plainly, "hidden" removes it.
+ */
+import Illustration from '@/components/illustrations/Illustration.astro';
+import CategoryIcon from '@/components/illustrations/CategoryIcon.astro';
+import { featureStatus } from '@/lib/features';
+const trees = featureStatus('real-trees');
+const stages = ['sprout', 'tree1', 'tree2', 'tree3'] as const;
+---
+
+<section class="garden section" aria-labelledby="garden-h">
+  <div class="wrap">
+    <div class="garden-panel">
+      <div class="garden-copy">
+        <p class="eyebrow">The garden</p>
+        <h2 id="garden-h">Every food you check grows something</h2>
+        <p>
+          You earn a leaf each time you check a food. Ten leaves grow a garden tree. Leaves are never taken away, and
+          there is nothing to lose by having a slow week.
+        </p>
+        {
+          trees !== 'hidden' && (
+            <p>
+              {trees === 'coming' && <strong>Coming soon. </strong>}
+              On Sopiva Plus, garden trees {trees === 'coming' ? 'will fund' : 'fund'} real ones through Ecologi, up to
+              four a year. Each real tree has an anonymous code you can check on Ecologi yourself.
+            </p>
+          )
+        }
+        <p class="garden-count">
+          <span class="garden-leaves" aria-hidden="true">
+            {Array.from({ length: 10 }).map(() => <CategoryIcon name="plant" size={20} stroke={2.2} />)}
+          </span>
+          <span>10 leaves = 1 tree</span>
+        </p>
+        <p class="garden-more"><a href="/garden/">How the garden works</a></p>
+      </div>
+      <div class="garden-row" role="img" aria-label="A sprout and three garden trees, each bigger than the last">
+        {
+          stages.map((s, n) => (
+            <div class="garden-tree" data-rise="grow" style={`--d:${n * 140}ms`}>
+              <Illustration name={s} backdrop={false} size="100%" />
+            </div>
+          ))
+        }
+        <span class="garden-sun" aria-hidden="true"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .garden-panel {
+    background: var(--forest-tint);
+    border-radius: var(--radius-xl);
+    padding: clamp(24px, 5vw, 56px);
+    display: grid;
+    gap: var(--space-8);
+    align-items: center;
+  }
+  .garden-copy {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .garden-copy h2,
+  .garden-copy p {
+    color: var(--forest);
+  }
+  .garden-copy p {
+    color: var(--ink);
+  }
+  .garden-copy .eyebrow {
+    color: var(--forest);
+  }
+  .garden-count {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    font: 600 1.0625rem/1.2 var(--font-display);
+    color: var(--forest) !important;
+  }
+  .garden-more {
+    font-weight: 600;
+  }
+  .garden-leaves {
+    display: inline-flex;
+    gap: 2px;
+    color: var(--forest-mid);
+  }
+  .garden-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 0.7fr 0.8fr 1fr 1.2fr;
+    align-items: end;
+    gap: 0;
+    background: var(--card);
+    border-radius: var(--radius-lg);
+    padding: var(--space-6) var(--space-4) var(--space-4);
+  }
+  .garden-tree {
+    transform-origin: 50% 100%;
+    animation-delay: var(--d, 0ms);
+  }
+  .garden-sun {
+    position: absolute;
+    top: 18%;
+    left: 14%;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--sun);
+  }
+  @media (min-width: 900px) {
+    .garden-panel {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-10);
+    }
+  }
+</style>

@@ -1,0 +1,81 @@
+/* Sopiva design tokens. The only source of colour and type on the site. */
+:root {
+  /* Light theme only for now. */
+  color-scheme: light;
+
+  /* Brand colours */
+  --forest: #14482e;
+  --forest-deep: #0f3a24;
+  --forest-mid: #1e7a3c;
+  --forest-tint: #e3efe6;
+  --sun: #f2a33a;
+  --sun-deep: #9a5b0b;
+  --sun-tint: #fcebd3;
+  --cream: #fbf6ec;
+  --card: #ffffff;
+  --line: #efe7d8;
+  --ink: #1b2420;
+  --ink-2: #4d5650;
+  --ink-3: #6b7069;
+  --icon-from: #1f6b43;
+  --icon-to: #0f3a24;
+
+  /*
+   * App verdict colours. Use ONLY inside drawings of the app's screens
+   * (components under src/components/app/). Never for decoration.
+   */
+  --app-good-1: #123f29;
+  --app-good-2: #14482e;
+  --app-good-badge: #8fd96b;
+  --app-fair-1: #6f3f0e;
+  --app-fair-2: #8b5316;
+  --app-fair-badge: #ffc24a;
+  --app-fair-text: #8a4b00;
+  --app-poor-1: #4e1a1d;
+  --app-poor-2: #622324;
+  --app-poor-badge: #f0564a;
+  --app-poor-text: #a3241c;
+
+  /* Type */
+  --font-display: 'Outfit', 'Avenir Next', system-ui, sans-serif;
+  --font-text: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Roboto, sans-serif;
+
+  --text-h1: clamp(2.5rem, 1.6rem + 4vw, 3.5rem); /* 40 to 56 */
+  --text-h2: clamp(1.875rem, 1.5rem + 1.6vw, 2.25rem); /* 30 to 36 */
+  --text-h3: 1.5rem; /* 24 */
+  --text-h4: 1.25rem; /* 20 */
+  --text-lede: clamp(1.25rem, 1.15rem + 0.4vw, 1.375rem); /* 20 to 22 */
+  --text-body: 1.125rem; /* 18 */
+  --text-small: 0.9375rem; /* 15 */
+  --text-label: 0.8125rem; /* 13, short labels only */
+  --leading-body: 1.6;
+  --measure: 68ch;
+
+  /* Space */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-8: 48px;
+  --space-10: 64px;
+  --space-12: 96px;
+  --section: clamp(48px, 9vw, 96px);
+  --gutter: clamp(16px, 5vw, 40px);
+  --page: 1200px;
+
+  /* Shape */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  /* Motion */
+  --dur-1: 150ms;
+  --dur-2: 300ms;
+  --dur-3: 600ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-pop: cubic-bezier(0.2, 1.5, 0.4, 1);
+}

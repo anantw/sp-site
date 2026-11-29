@@ -1,0 +1,29 @@
+---
+/** A category icon from the kit: <CategoryIcon name="cereal" size={32} /> */
+import { ICONS, type IconName } from './kit';
+interface Props {
+  name: IconName;
+  size?: number;
+  stroke?: number;
+  alt?: string;
+  class?: string;
+}
+const { name, size = 24, stroke = 2, alt = '', class: cls } = Astro.props;
+---
+
+<svg
+  class={cls}
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width={stroke}
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  role={alt ? 'img' : undefined}
+  aria-label={alt || undefined}
+  aria-hidden={alt ? undefined : 'true'}
+  focusable="false"
+  set:html={ICONS[name]}
+/>
