@@ -1,6 +1,6 @@
-# Sopiva website (getsopiva.com)
+# SP website
 
-Marketing site and diabetes nutrition library for **Sopiva**, built with [Astro](https://astro.build) as a fully static site and hosted on GitHub Pages.
+Marketing site and diabetes nutrition library for **SP**, built with [Astro](https://astro.build) as a fully static site and hosted on GitHub Pages.
 
 **Status: all five build phases are done.** What is left is the owner's list: a real author and dietitian review for the seed pieces, the legal text, the App Store link, the email and analytics settings. See `TODO(owner)` in the code (`grep -rn "TODO(owner)" src`).
 
@@ -64,11 +64,11 @@ Needs Node 22 or newer.
 - **Publish a piece:** set `draft: false` in its file once it has a real author and has been reviewed. The seed pieces are all drafts.
 - **A feature ships:** in `src/data/features.json`, change its `status` from `coming` to `live`.
 - **Dietitian sign-off is done:** set `rdSignOff: true`. Until then the dietitian claim is not shown anywhere. Re-read `/how-we-rate/` against the final rules first.
-- **Legal pages:** Privacy, Terms, Cookies and the Medical disclaimer are written out, using the company details in `site.company` (taken from infilogicsystems.com). Before the app is released, re-read "The Sopiva app" on `/privacy/` against the build you ship and your App Store privacy answers, and change `legalUpdated` whenever the text changes. Setting `legalFinal: false` puts a "Draft" banner on all four and hides them from search engines.
+- **Legal pages:** Privacy, Terms, Cookies and the Medical disclaimer are written out, using the company details in `site.company` (taken from infilogicsystems.com). Before the app is released, re-read "The SP app" on `/privacy/` against the build you ship and your App Store privacy answers, and change `legalUpdated` whenever the text changes. Setting `legalFinal: false` puts a "Draft" banner on all four and hides them from search engines.
 - **Company details change:** edit `site.company` (name, address, phone, courts). The legal pages, contact page and footer follow.
 - **Cookie notice:** the small notice on a first visit is on because `cookieNotice` is `true`. The site sets no cookies, so it is a notice, not a consent wall. If you ever add a cookie or a tracker, list it on `/cookies/` first.
 - **Real trees go live:** set the `real-trees` feature to `live` in `src/data/features.json`. The home page, `/garden/`, pricing, questions, privacy and terms all switch from "Coming soon" wording to plain wording. `hidden` removes every mention. Put the public Ecologi page in `ecologiProfile` once it exists.
-- **Turn on the meal plan sign-up:** paste the provider's form address into `email.action`. The form is plain HTML, so no provider script is loaded. Set the provider's "after sign-up" page to `https://getsopiva.com/thanks/`.
+- **Turn on the meal plan sign-up:** paste the provider's form address into `email.action`. The form is plain HTML, so no provider script is loaded. Set the provider's "after sign-up" page to `https://getSP.com/thanks/`.
 - **Turn on analytics:** set `analytics.provider` to `plausible` or `cloudflare` and fill in `id`. No ad tracker may ever be added to this site.
 - **A page moves:** add the old and new address to `redirects.json`.
 - **A real testimonial or press article arrives:** add it to `src/data/social-proof.json`. The sections appear by themselves.
@@ -91,11 +91,11 @@ Rules: the sun dot appears at most once per view (pass `sun={false}` when a view
 
 1. Push this repository to GitHub. In **Settings > Pages**, set **Source** to **GitHub Actions**.
 2. The workflow in `.github/workflows/deploy.yml` builds and deploys on every push to `main`.
-3. `public/CNAME` already holds `getsopiva.com`. At your domain registrar, point the domain at GitHub Pages (four `A` records for the apex, and a `CNAME` for `www` to `<user>.github.io`), then tick **Enforce HTTPS** in the Pages settings.
+3. `public/CNAME` already holds `getSP.com`. At your domain registrar, point the domain at GitHub Pages (four `A` records for the apex, and a `CNAME` for `www` to `<user>.github.io`), then tick **Enforce HTTPS** in the Pages settings.
 
 ## Preview before the domain is connected
 
-Until getsopiva.com is set as the custom domain in Settings → Pages, GitHub serves the site at `https://<user>.github.io/<repo>/`. The workflow detects that and runs `scripts/apply-base.mjs`, which moves every link under that folder and marks every page `noindex`, so the preview works and search engines ignore it. Once the custom domain is set, the next deploy publishes the site at the root, unchanged. Pages must use **Source: GitHub Actions**, not "Deploy from a branch".
+Until getSP.com is set as the custom domain in Settings → Pages, GitHub serves the site at `https://<user>.github.io/<repo>/`. The workflow detects that and runs `scripts/apply-base.mjs`, which moves every link under that folder and marks every page `noindex`, so the preview works and search engines ignore it. Once the custom domain is set, the next deploy publishes the site at the root, unchanged. Pages must use **Source: GitHub Actions**, not "Deploy from a branch".
 
 ## Checks that run on every deploy
 
