@@ -43,7 +43,6 @@ const c = site.company;
       <slot />
       <address class="legal-who">
         <strong>{c.name}</strong><br />
-        {c.address}<br />
         <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a> · <a href={c.phoneHref}>{c.phone}</a>
       </address>
     </article>

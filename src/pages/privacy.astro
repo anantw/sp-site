@@ -40,7 +40,7 @@ const mail = (subject: string) => `mailto:${site.contactEmail}?subject=${encodeU
 
   <h2 id="who">Who we are</h2>
   <p>
-    Sopiva is published by {c.name}, a software company registered in India. Its registered office is {c.address}. In
+    Sopiva is published by {c.name}, a software company registered in India. Its registered office is given in our <a href="/terms/#agreement">terms of use</a>. In
     this policy “we” means {c.name}, “the app” means Sopiva for iPhone, and “the website” means {site.domain}.
   </p>
   <p>
@@ -250,6 +250,6 @@ const mail = (subject: string) => `mailto:${site.contactEmail}?subject=${encodeU
   <h2 id="contact">Contact and Grievance Officer</h2>
   <p>
     For any privacy question or complaint, write to our Grievance Officer at{' '}
-    <a href={mail('Grievance')}>{site.contactEmail}</a>, call <a href={c.phoneHref}>{c.phone}</a>, or write to {c.name}, {c.address}. We acknowledge a grievance within 72 hours and aim to resolve it within 30 days.
+    <a href={mail('Grievance')}>{site.contactEmail}</a>, call <a href={c.phoneHref}>{c.phone}</a>, or write to us at the postal address in our <a href="/terms/#contact">terms of use</a>. We acknowledge a grievance within 72 hours and aim to resolve it within 30 days.
   </p>
 </LegalLayout>

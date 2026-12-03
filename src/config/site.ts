@@ -14,7 +14,8 @@ export const site = {
   publisher: 'InfiLogic Systems LLP',
   /**
    * The company behind Sopiva, as shown on infilogicsystems.com (read 29 Nov 2026).
-   * Used on the legal pages and the contact page. Change it here if the company site changes.
+   * Used on the legal pages and the contact page. The postal address appears only on /terms/.
+   * Change it here if the company site changes.
    */
   company: {
     name: 'InfiLogic Systems LLP',
